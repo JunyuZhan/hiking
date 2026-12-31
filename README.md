@@ -1,39 +1,61 @@
-# 他念他翁 · 3D 徒步路线导览
+# 山径 SHANJING · 3D 徒步路书
 
-像 Google Earth 一样看懂一条徒步线：3D 地形 + 卫星影像 + 沿线关键点照片 + 海拔剖面 + 3D 沿线导览。
+把中国经典徒步线路做成「站在它上面看」的 3D 路书：3D 地形 + 卫星影像 + 逐日行程 + 关键点实景照片，打开就能看清
+**从哪个村子进山、往哪走、翻哪几道垭口、每天走多少公里、住哪个营地、哪几个月能去**，并且可以把线路导出 GPX 导入两步路 / Garmin / COROS / SUUNTO。
 
-## 当前线路
+线上：https://hiking-9qy.pages.dev/ （自定义域 hiking.albertzhan.top）
+联系：397791043@qq.com
 
-- **他念他翁（看海线）** 47.7 km · 4–6 天 · 轻装
-- **他念他翁（盐曲线）** 96.1 km · 7–10 天 · 重装穿越
+## 当前功能
 
-> ⚠️ 2026-06-21 起芒康县对他念他翁沿线实施生态管控，列为非开放区域。本页仅为线路资料记录。
+- **线路库**：`data/catalog.json` 收录 136 条中国徒步线路，可搜索；每张卡带海拔曲线、里程、爬升、最高海拔。
+- **3D 地图**：MapLibre GL JS 5.6（本地 vendored）+ Esri World Imagery 卫星 + AWS Terrain Tiles（terrarium）地形，terrain exaggeration 1.0。
+- **手势 / 视角**：单指拖动平移、双指捏合缩放、双指扭转旋转、双指上下拖俯仰；电脑右键（或 Ctrl+左键）拖动旋转/俯仰；右上角 俯仰▲▼ / 左转↺ / 右转↻ 按钮；右下角 俯视、正北。
+- **路书面板**：简介 → 里程/爬升/最高/最低 → 行程安排（逐日：起止、公里、↑爬升 ↓下降、宿营地及海拔）→ 海拔剖面（悬停读数、垭口标注、D1..Dn 分界线）→ 沿途关键点 → 季节 → 管控提醒。
+- **地图标注**：轨迹线（每日分段着色）、起点/终点、每天宿营点 D1..Dn、每 5/10 公里里程标签（随缩放显隐）、POI 标记（海子/山峰/营地/村落）。
+- **3D 沿线导览**：🚶 小人沿轨迹从起点走到终点，镜头跟随并自动转向，HUD 显示已走里程/进度/当前海拔；用户拖动或调角度立即停止。
+- **GPX 导出**：面板顶部「⬇ 下载 GPX」，含整条轨迹（逐点海拔）+ 营地/垭口/POI 航点，可导入两步路、六只脚、Garmin、COROS、SUUNTO。
+- **站务文档**：用户条款 / 隐私政策 / 免责声明 / 使用说明 / 关于（`#/p/terms|privacy|disclaimer|help|about`）。
 
-## 技术
+## 数据
 
-- [MapLibre GL JS](https://maplibre.org/)（本地 vendored，无外部 JS 依赖）
-- 卫星影像：Esri World Imagery（在线瓦片）
-- 地形高程：AWS Terrain Tiles（terrarium，在线瓦片）
-- 轨迹 / POI 数据：`data/*.json`（来源 hikinginchina.com 收录的 两步路 用户实测轨迹）
-- 照片：`data/photos/`（来源：昌都市旅游发展局公开文章，正式使用前需确认授权）
+| 目录 | 内容 |
+| --- | --- |
+| `data/trails/*.json` | 94 个轨迹文件（GeoJSON LineString/MultiLineString，properties: name/nameEn/source/s/e/ele[]/dist/eleMin/eleMax/eleGain） |
+| `data/poi/*.json` | 85 个 POI 文件（name/name_en/type: water|peak|hut|village/lat/lng，运行时用轨迹插值补海拔） |
+| `data/poi-salt.json` / `data/poi-2026.json` | 他念他翁两条线路的 POI（含 ele） |
+| `data/catalog.json` | 线路目录：file/slug/name/nameEn/dist/gain/eleMin/eleMax/s/e/poi/spark（80 点海拔缩略曲线） |
+| `data/photos/` | 19 张实景照片（昌都市旅游发展局公开文章，标注来源，侵删） |
+| `vender/` | maplibre-gl.js / .css 5.6.0 |
 
-## 本地运行
+轨迹来源：两步路等平台用户公开实测 GPX（hikinginchina.com 收录）。地形：AWS Terrain Tiles；影像：Esri World Imagery。
+照片来自昌都市旅游发展局公开文章，版权归原作者，页面已标注来源；如侵权请联系 397791043@qq.com 删除。
 
-```bash
-python3 -m http.server 8765
-# 打开 http://127.0.0.1:8765/
-```
+## 攻略数据（写在 index.html 的 `GUIDES`）
+
+目前有两条完整路书：
+
+- `taniantaweng-2026.json` 他念他翁 看海线 47.7km — 6 天 5 晚（拉岗 3437m → 加曲隆 → 切坛 → 南加曲隆 → 乌格曲隆错 → 双湖 → 出山）
+- `taniantaweng.json` 他念他翁 盐曲线 96.1km — 9 天 8 晚（拉岗 → 一字泵 → 切坛 → 地泵 → 胸龚曲隆 → 木多改 → 拉同 → 纳布公扔 → 胸龙达 → 登巴村）
+
+每天终点营地由海拔剖面在目标公里 ±1.2km 内吸附到最低点得出（营地多在水边低处），垭口按「第几天 + 段内比例」落在轨迹上。
+
+## 管控提醒
+
+他念他翁：**芒康县自 2026-06-21 起将高海拔无人区列为非开放生态管控区，禁止经营性进山**。页面已放警示卡，本站为历史资料记录，不组织、不引导进入。
 
 ## 部署
 
-纯静态站点。Cloudflare Pages：框架预设 `None`，构建命令留空，输出目录 `/`。
+Cloudflare Pages 直连 GitHub 仓库 `JunyuZhan/hiking`（分支 main）：
+- 框架预设：None
+- 构建命令：留空（表单强制则 `exit 0`）
+- 输出目录：`/`
 
-## 文件结构
+纯静态，push 即自动部署。本地预览：`python3 -m http.server 8765`。
 
-```
-index.html            页面（MapLibre 地图、左侧面板、导览动画）
-vender/               maplibre-gl.js / maplibre-gl.css
-data/taniantaweng*.json   轨迹 GeoJSON（含逐点海拔 ele 数组）
-data/poi-*.json       POI（含采样海拔）
-data/photos/          实景照片
-```
+## 后续
+
+- [ ] 其余 134 条线路补攻略（交通/行程/季节）
+- [ ] 照片按线路归属，而不是按类型轮播
+- [ ] 手机端实机触控回归（双指旋转/俯仰）
+- [ ] 线路库按省份/难度/天数筛选
