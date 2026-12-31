@@ -754,13 +754,36 @@ function eleAtKm(km){
   return ele[i0] + (ele[i1]-ele[i0])*(i-i0);
 }
 
-/* 没有逐日资料的线路：按「耗时」给的天数把总里程均分，营地取轨迹旁最近的营地标记 */
+/* 没有逐日资料的线路：把「距离 + 爬升」当成一天的负担切成 n 份（1 km ≈ 1，上爬 100 m ≈ 1），
+   日终点再挪到前后 0.8 km 里的低处；住宿只认轨迹旁 2.5 km 内的营地标记，找不到就写「未标营地」，不编 */
 function estDays(n){
   const total = S.total/1000, out = [], camps = S.pois.filter(p=>p.type==='hut');
-  let prevStay = '起点';
+  if(total<=0 || n<2) return [];
+  const N = Math.max(20, Math.round(total/0.2));
+  const eff = [0]; let pe = eleAtKm(0);
+  for(let i=1;i<=N;i++){
+    const k = total*i/N, e = eleAtKm(k);
+    eff.push(eff[i-1] + total/N + Math.max(0, e-pe)/100);
+    pe = e;
+  }
+  const tot = eff[N] || total;
+  const kmAtEff = (target)=>{
+    let i=1; while(i<N && eff[i]<target) i++;
+    const a=eff[i-1], b=eff[i], f = b>a ? (target-a)/(b-a) : 0;
+    return total*(i-1+f)/N;
+  };
+  let prev = 0, prevStay = '起点';
   for(let i=1;i<=n;i++){
-    const km = i===n ? total : +(total*i/n).toFixed(1);
-    let stay = '终点';
+    let km;
+    if(i===n) km = total;
+    else {
+      km = kmAtEff(tot*i/n);
+      const lo = Math.max(prev+0.6, km-0.8), hi = Math.min(total-0.6, km+0.8);
+      let bk = km, be = 1e9;
+      for(let k=lo;k<=hi;k+=0.1){ const e=eleAtKm(k); if(e<be){ be=e; bk=k; } }
+      km = Math.round(bk*10)/10;
+    }
+    let stay = '终点', unk = false;
     if(i < n){
       let best=null;
       camps.forEach(p=>{ const d=Math.abs(p.km-km); if(!best || d<best.d) best={p,d}; });
@@ -769,10 +792,10 @@ function estDays(n){
         S.pois.forEach(p=>{ const d=Math.abs(p.km-km); if(!best || d<best.d) best={p,d}; });
         if(!(best && best.d<=1.0)) best=null;
       }
-      stay = best ? best.p.name : '就近扎营';
+      if(best) stay = best.p.name; else { stay = '未标营地'; unk = true; }
     }
-    out.push({from:prevStay, to:stay, km, stay});
-    prevStay = stay;
+    out.push({from:prevStay, to:stay, km, stay, unk});
+    prevStay = stay; prev = km;
   }
   return out;
 }
@@ -802,7 +825,7 @@ function buildDays(guide){
       if(e>last) asc += e-last; else desc += last-e;
       last = e;
     }
-    days.push({n:i+1, from:d.from, to:d.to, stay:d.stay, km, len:Math.round((km-prev)*10)/10, asc:Math.round(asc), desc:Math.round(desc), i0: idxAtKm(prev), i1: idxAtKm(km)});
+    days.push({n:i+1, from:d.from, to:d.to, stay:d.stay, unk:d.unk, km, len:Math.round((km-prev)*10)/10, asc:Math.round(asc), desc:Math.round(desc), i0: idxAtKm(prev), i1: idxAtKm(km)});
     prev = km;
   });
   return days;
@@ -860,7 +883,7 @@ function renderPanel(gj, guide){
   if(guide && guide.risk) h += `<div class="card2"><h3>风险与合规</h3><p style="white-space:pre-line">${guide.risk}</p></div>`;
   if(S.days.length>1){
     h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3><div id="days"></div>` +
-      `<p class="note">${guide && guide.auto ? '线路页只给了总天数，这里按总里程均分，住宿取轨迹旁最近的营地标记，只能当个大概，不是官方行程。' : '点一天，地图飞到那天的营地'}</p></div>`;
+      `<p class="note">${guide && guide.auto ? '线路页只给了总天数，这里按「距离+爬升」切成几天，日终点尽量放在低处；住宿只认轨迹旁 2.5 km 内的营地标记，没有就写「未标营地」。只能当个大概，不是官方行程。' : '点一天，地图飞到那天的营地'}</p></div>`;
   }
   if(guide && guide.segments && guide.segments.length){
     h += `<div class="card2"><h3>分段 · ${guide.segments.length} 段</h3><div class="segs">` +
@@ -897,7 +920,7 @@ function renderDays(){
       <div class="n">D${d.n}</div>
       <div class="c">
         <div class="r">${d.from} → ${d.to}</div>
-        <div class="m"><b>${d.len} km</b> · ↑${d.asc}m ↓${d.desc}m · 宿：${d.stay}（${Math.round(eleAtKm(d.km))}m）</div>
+        <div class="m"><b>${d.len} km</b> · ↑${d.asc}m ↓${d.desc}m · 宿：${d.stay}${d.unk?'':'（'+Math.round(eleAtKm(d.km))+'m）'}</div>
       </div>
     </div>`).join('');
   box.querySelectorAll('.day').forEach(el=>el.addEventListener('click',()=>{
