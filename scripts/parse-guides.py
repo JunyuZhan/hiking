@@ -3,7 +3,10 @@
 
 字段（键压缩过，省体积）：
   n  线路名   i  简介   tr 怎么到起点   se 最佳季节   du 耗时   df 难度   sf 路面
-  sp 补给与住宿   pm 许可与向导   sg 路线分段 [[标题, 里程/海拔, 说明], ...]   de 估计天数
+  sp 补给与住宿   pm 许可与向导   st 起点与终点   risk 难度/风险/合规段整段文字
+  sg 路线分段 [[标题, 里程/海拔, 说明], ...]   de 估计天数
+  variants  多走法页面（崂山 7 条、峨眉山经一线天/经万年寺…）拆出的子路书列表，
+            每条有自己的 速览/分段/天数；由 scripts/rekey-pages.py 分派到对应轨迹。
 """
 import json, os, re, sys
 from bs4 import BeautifulSoup
@@ -13,7 +16,7 @@ SRC = '/tmp/hic'
 
 KEYMAP = {'路线形态': 'shape', '全长与爬升': 'len', '海拔区间': 'alt', '耗时': 'du', '难度': 'df',
           '路面': 'sf', '补给与住宿': 'sp', '营地和补给': 'sp', '营地与补给': 'sp', '补给': 'sp',
-          '许可与向导': 'pm', '通行要求': 'pm', '进山手续': 'pm'}
+          '许可与向导': 'pm', '通行要求': 'pm', '进山手续': 'pm', '起点与终点': 'st'}
 
 
 def clean(t):
@@ -33,6 +36,63 @@ def blocks_after(art, pred):
     return out
 
 
+def segs_of(node):
+    out = []
+    for li in node.find_all('li'):
+        t = clean(li.get_text(' '))
+        if not t:
+            continue
+        mm = re.match(r'(.*?)[（(]([^）)]+)[）)][：:](.*)', t)
+        if mm:
+            out.append([clean(mm.group(1)), clean(mm.group(2)), clean(mm.group(3))[:160]])
+        else:
+            out.append(['', '', t[:160]])
+    return out
+
+
+def fact_groups(art):
+    """速览区：每个走法 6 条（路线形态…起点与终点），按出现顺序分组"""
+    groups, cur = [], {}
+    for sib in blocks_after(art, lambda t: t == '速览'):
+        blocks = sib.find_all(class_='my-5') if 'my-5' not in (sib.get('class') or []) else [sib]
+        for d in blocks:
+            k = d.find('dt') or d.find(class_=re.compile('font-bold|font-semibold'))
+            if not k:
+                continue
+            key = clean(k.get_text())
+            dd = d.find('dd')
+            val = clean(dd.get_text(' ')) if dd else clean(d.get_text(' ')).replace(key, '', 1).strip()
+            kk = KEYMAP.get(key)
+            if kk and kk in cur:    # 同一个键又出现 → 下一条走法
+                groups.append(cur)
+                cur = {}
+            if kk and val:
+                cur[kk] = val
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def days_from(du):
+    if not du:
+        return None
+    zh = {'一': 1, '两': 2, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}
+    nh = r'([0-9一二两三四五六七八九十]+)'
+    du_zh = du
+    for k, v in zh.items():
+        du_zh = du_zh.replace(k, str(v))
+    # 先找「徒步本身 N 天」这种更准的说法（例：希夏邦马 总行程 10—14 天，徒步本身 9 天）
+    m2 = re.search(r'徒步[^0-9]{0,10}' + nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
+    nums = [(m2.group(1), m2.group(2))] if m2 else re.findall(nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
+    if nums:
+        a = int(nums[0][0])
+        b = int(nums[0][1]) if nums[0][1] else a
+        return max(1, min(a, b))
+    if '小时' in du or '半天' in du or '整天' in du:
+        return 1
+    return None
+
+
 def parse(path):
     soup = BeautifulSoup(open(path, encoding='utf-8').read(), 'lxml')
     art = soup.select_one('div.prose')
@@ -50,44 +110,61 @@ def parse(path):
             out['i'] = t
             break
 
-    # 速览
-    for sib in blocks_after(art, lambda t: t == '速览'):
-        blocks = sib.find_all(class_='my-5') if 'my-5' not in (sib.get('class') or []) else [sib]
-        for d in blocks:
-            k = d.find('dt') or d.find(class_=re.compile('font-bold|font-semibold'))
-            if not k:
-                continue
-            key = clean(k.get_text())
-            dd = d.find('dd')
-            val = clean(dd.get_text(' ')) if dd else clean(d.get_text(' ')).replace(key, '', 1).strip()
-            if key in KEYMAP and val:
-                out[KEYMAP[key]] = val
+    groups = fact_groups(art)
+    if groups:
+        out.update(groups[0])
 
-    # 路线分段（可能多个 variant 的 h2）
-    segs = []
-    for u in blocks_after(art, lambda t: '路线' in t):
-        for li in u.find_all('li'):
-            t = clean(li.get_text(' '))
-            if not t:
-                continue
-            mm = re.match(r'(.*?)[（(]([^）)]+)[）)][：:](.*)', t)
-            if mm:
-                segs.append([clean(mm.group(1)), clean(mm.group(2)), clean(mm.group(3))[:160]])
-            else:
-                segs.append(['', '', t[:160]])
-    if segs:
-        out['sg'] = segs[:12]
-
-    # 季节 / 难度（含 "难度与风险"）/ 到达
-    for pred, key in ((lambda t: t in ('最佳季节', '季节与天气'), 'se'), (lambda t: t.startswith('难度'), 'df2'),
-                      (lambda t: t in ('如何到达', '怎么到达', '交通', '交通与补给', '交通与返程'), 'tr')):
+    # 季节 / 到达 / 风险合规（页级）
+    for pred, key in ((lambda t: t in ('最佳季节', '季节与天气'), 'se'),
+                      (lambda t: t in ('如何到达', '怎么到达', '交通', '交通与补给', '交通与返程'), 'tr'),
+                      (lambda t: ('难度' in t or '风险' in t or '合规' in t), 'risk')):
         b = blocks_after(art, pred)
-        txt = ' '.join(clean(x.get_text()) for x in b if x.name in ('p', 'div', 'ul'))
+        lines = []
+        for x in b:
+            if x.name == 'ul':
+                lines += [clean(li.get_text(' ')) for li in x.find_all('li')]
+            elif x.name in ('p', 'div'):
+                t = clean(x.get_text(' '))
+                if t:
+                    lines.append(t)
+        txt = '\n'.join(l for l in lines if l)
         if txt and key not in out:
             out[key] = txt
-    if not out.get('df') and out.get('df2'):
-        out['df'] = out['df2']
-    out.pop('df2', None)
+
+    # 多走法页面：h2 = 「路线 · <走法名>」
+    vs = [h for h in art.find_all('h2') if '·' in clean(h.get_text()) and clean(h.get_text()).startswith('路线')]
+    if len(vs) > 1:
+        variants = []
+        for i, h in enumerate(vs):
+            gg = dict(out)
+            gg.pop('sg', None)
+            if i < len(groups):
+                gg.update(groups[i])
+            nm = clean(h.get_text()).split('·', 1)[1].strip()
+            prose, sg = [], []
+            for sib in h.find_next_siblings():
+                if sib.name == 'h2':
+                    break
+                if sib.name == 'p':
+                    prose.append(clean(sib.get_text(' ')))
+                sg += segs_of(sib)
+            if prose:
+                gg['v'] = ' '.join(prose)[:420]
+            if sg:
+                gg['sg'] = sg[:12]
+            gg['vn'] = nm
+            d = days_from(gg.get('du', ''))
+            if d:
+                gg['de'] = d
+            variants.append(gg)
+        out['variants'] = variants
+        out.pop('sg', None)
+    else:
+        segs = []
+        for u in blocks_after(art, lambda t: '路线' in t):
+            segs += segs_of(u)
+        if segs:
+            out['sg'] = segs[:12]
 
     # 地区：配图说明里 "黄山 — 安徽，中国"
     for cap in art.find_all(['p', 'figcaption']):
@@ -97,23 +174,9 @@ def parse(path):
             out['rg'] = mm.group(1)
             break
 
-    # 估计天数
-    du = out.get('du', '')
-    zh = {'一': 1, '两': 2, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10}
-    nh = r'([0-9一二两三四五六七八九十]+)'
-    du_zh = du
-    for k, v in zh.items():
-        du_zh = du_zh.replace(k, str(v)) if len(k) == 1 else du_zh
-    # 先找「徒步本身 N 天」这种更准的说法（例：希夏邦马 全程 10—14 天，徒步本身 9 天）
-    m2 = re.search(r'徒步[^0-9]{0,10}' + nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
-    nums = [(m2.group(1), m2.group(2)) for m2 in [m2]] if m2 else []
-    nums = nums or re.findall(nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
-    if nums:
-        a = int(nums[0][0])
-        b = int(nums[0][1]) if nums[0][1] else a
-        out['de'] = max(1, min(a, b))
-    elif '小时' in du or '半天' in du or '整天' in du:
-        out['de'] = 1
+    d = days_from(out.get('du', ''))
+    if d:
+        out['de'] = d
     return out
 
 
@@ -147,10 +210,13 @@ if __name__ == '__main__':
     json.dump(res, open(os.path.join(ROOT, 'data', 'guides.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     from collections import Counter
     c = Counter()
+    nv = 0
     for v in res.values():
-        for f in ('i', 'se', 'tr', 'du', 'df', 'sf', 'sp', 'pm', 'sg', 'de'):
+        if 'variants' in v:
+            nv += len(v['variants'])
+        for f in ('i', 'se', 'tr', 'du', 'df', 'sf', 'sp', 'pm', 'sg', 'de', 'risk', 'st', 'note'):
             if v.get(f):
                 c[f] += 1
-    print('ok', len(res), 'bad', len(bad), bad[:10])
+    print('pages', len(res), 'bad', len(bad), bad[:10], 'variants', nv)
     print(c)
     print('bytes', os.path.getsize(os.path.join(ROOT, 'data', 'guides.json')))

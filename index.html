@@ -442,11 +442,11 @@ function fmt(n){ return n==null? '—' : (Math.round(n*10)/10) }
 /* data/guides.json 的结构 → 和手写 GUIDES 同形 */
 function normGuide(g){
   return {
-    auto:true, intro:g.i||'', transport:g.tr||'',
+    auto:true, intro:g.i||'', desc:g.v||'', transport:g.tr||'',
     region: g.rg ? g.rg + ' · 中国' : '',
     seasons: g.se ? [['最佳季节', g.se]] : [],
-    facts: [['耗时',g.du],['难度',g.df],['路面',g.sf],['补给',g.sp],['进山手续',g.pm]].filter(x=>x[1]),
-    segments: g.sg||[], de: g.de||0
+    facts: [['起点与终点',g.st],['耗时',g.du],['难度',g.df],['路面',g.sf],['补给',g.sp],['进山手续',g.pm]].filter(x=>x[1]),
+    segments: g.sg||[], de: g.de||0, risk:g.risk||'', note:g.note||''
   };
 }
 function gOf(file){
@@ -851,11 +851,13 @@ function renderPanel(gj, guide){
   if(lv) h += `<div class="lvrow">强度 ${dotHtml(lv)}<span>${LEVEL_NAME[lv-1]}</span>` +
     (cur.intl? `<em>SAC ${cur.intl.sac}</em><em>当地常说 ${cur.intl.local}</em>` : '') + `</div>`;
   h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载 GPX（两步路 / Garmin / 手表可导入）</button></div>`;
-  if(guide && guide.transport) h += `<div class="card2"><h3>怎么到起点</h3><p>${guide.transport}</p></div>`;
+  if(guide && guide.desc) h += `<p class="note" style="margin:0 0 10px">${guide.desc}</p>`;
+  if(guide && guide.transport) h += `<div class="card2"><h3>怎么到起点</h3><p style="white-space:pre-line">${guide.transport}</p></div>`;
   if(guide && guide.facts && guide.facts.length){
     h += `<div class="card2"><h3>耗时和路况</h3><div class="facts">` +
       guide.facts.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('') + `</div>` + (guide.note?`<p class="note">${guide.note}</p>`:'') + `</div>`;
   }
+  if(guide && guide.risk) h += `<div class="card2"><h3>风险与合规</h3><p style="white-space:pre-line">${guide.risk}</p></div>`;
   if(S.days.length>1){
     h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3><div id="days"></div>` +
       `<p class="note">${guide && guide.auto ? '线路页只给了总天数，这里按总里程均分，住宿取轨迹旁最近的营地标记，只能当个大概，不是官方行程。' : '点一天，地图飞到那天的营地'}</p></div>`;
