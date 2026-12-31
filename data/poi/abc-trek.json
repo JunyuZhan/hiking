@@ -1,0 +1,51 @@
+[
+ {
+  "name": "Siwai 公路尽头（起点）",
+  "name_en": "Siwai roadhead",
+  "lat": 28.406286,
+  "lng": 83.821766,
+  "type": "village",
+  "ele": 1643
+ },
+ {
+  "name": "Chhomrong",
+  "name_en": "Chhomrong",
+  "lat": 28.420413,
+  "lng": 83.817591,
+  "type": "village",
+  "ele": 2170
+ },
+ {
+  "name": "Bamboo",
+  "name_en": "Bamboo",
+  "lat": 28.467608,
+  "lng": 83.866313,
+  "type": "hut",
+  "ele": 2300
+ },
+ {
+  "name": "Deurali",
+  "name_en": "Deurali",
+  "lat": 28.518943,
+  "lng": 83.907194,
+  "type": "hut",
+  "ele": 3152
+ },
+ {
+  "name": "鱼尾峰大本营 MBC",
+  "name_en": "Machapuchare Base Camp",
+  "lat": 28.527308,
+  "lng": 83.904352,
+  "type": "hut",
+  "ele": 3700,
+  "sub": "按海拔 3700 m 在轨迹上取的点，位置约等于 MBC"
+ },
+ {
+  "name": "安纳普尔纳大本营 ABC",
+  "name_en": "Annapurna Base Camp",
+  "lat": 28.5204,
+  "lng": 83.907887,
+  "type": "hut",
+  "ele": 4131
+ }
+]

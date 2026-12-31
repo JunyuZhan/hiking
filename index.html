@@ -50,12 +50,12 @@
   .chip:hover{color:#fff;border-color:rgba(255,255,255,.3)}
   .chip.on{background:#e9eef3;color:#0d1117;border-color:#e9eef3;font-weight:600}
   .filters2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  #prov{appearance:none;-webkit-appearance:none;background:rgba(13,17,23,.65);border:1px solid var(--line);border-radius:999px;
+  #prov,#lvl{appearance:none;-webkit-appearance:none;background:rgba(13,17,23,.65);border:1px solid var(--line);border-radius:999px;
     color:#cfd9e3;font-size:12.5px;padding:9px 32px 9px 15px;font-family:inherit;cursor:pointer;outline:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239aa7b4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center}
-  #prov:hover,#prov:focus{border-color:rgba(255,255,255,.35);color:#fff}
-  #prov option{background:#111820;color:#e6edf4}
+  #prov:hover,#prov:focus,#lvl:hover,#lvl:focus{border-color:rgba(255,255,255,.35);color:#fff}
+  #prov option,#lvl option{background:#111820;color:#e6edf4}
   .search input{width:250px;background:none;border:1px solid var(--line);border-radius:999px;color:#fff;font-size:13px;padding:9px 15px;outline:none;font-family:inherit}
   .search input::placeholder{color:#66798c}
   .search input:focus{border-color:var(--accent)}
@@ -135,6 +135,7 @@
   .lvrow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin:-6px 0 12px}
   .lvrow .dots{font-size:11px}
   .lvrow span{color:#c3ced9}
+  .lvrow em{font-style:normal;color:#9aa7b4;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 8px;font-size:10.5px}
   .foot{font-size:11px;color:var(--dim);line-height:1.7;margin-top:6px}
   .foot a{color:#b9c5d1}
 
@@ -270,7 +271,7 @@
   <div class="wrap">
     <div class="hero">
       <div>
-        <div class="k">山径 · 中国徒步线路的 3D 路书</div>
+        <div class="k">山径 · 徒步线路的 3D 路书</div>
         <h1>出发前，先把整条路看一遍。</h1>
         <p>这里的每条线都能在真实地形上转着看：从哪个村子进山，朝哪边走，翻哪几道垭口，每天走多少公里、晚上睡在哪个营地。看中了，导出 GPX 带去两步路；不想走，看完关掉也行。</p>
         <div class="nums" id="homeNums"></div>
@@ -280,7 +281,8 @@
     <div class="toolbar">
       <div class="chips" id="chips"></div>
       <div class="filters2">
-        <select id="prov" aria-label="按省份筛选"></select>
+        <select id="prov" aria-label="按地区筛选"></select>
+        <select id="lvl" aria-label="按强度筛选"></select>
         <div class="search"><input id="q" placeholder="搜线路名：他念他翁、贡嘎、博格达…"></div>
       </div>
     </div>
@@ -360,6 +362,33 @@ const TYPE_META = {
 };
 // 他念他翁 攻略数据（来自两步路/8264 公开攻略与实测轨迹）
 const GUIDES = {
+  'abc-trek': {
+    region:'尼泊尔 · 安纳普尔纳保护区 · 博卡拉西北',
+    intro:'ABC 就是安纳普尔纳大本营，海拔 4131 米，站在营地中间一圈全是雪山：安纳普尔纳 I、鱼尾峰、辛楚利。路从 Siwai 的公路尽头起步（博卡拉坐 4 小时山路巴士），经 Chhomrong、Bamboo、Deurali 到 MBC，再上去就是大本营，然后原路下。47.6 公里，六天正好。不用技术装备，一路茶屋，到点有床有热饭，小包就够。',
+    transport:'加德满都飞博卡拉 25 分钟，或者 tourist bus 七八个小时。博卡拉 Baglung 车站坐去 Siwai 方向的山路巴士，三四个小时，公路尽头下车就是起点。进山要 ACAP 许可加 TIMS 卡，博卡拉 Lakeside 那边能办，带护照和两张照片，一天搞定。',
+    seasons:[['3–5 月','杜鹃开，雪线还低'],['6–8 月','雨季，蚂蟥多，路滑'],['9–11 月','天最清，人最多，最好'],['12–2 月','冷，高处茶屋会关']],
+    days:[
+      {from:'Siwai 1643m', to:'Chhomrong 2170m', km:2.3, stay:'Chhomrong'},
+      {from:'Chhomrong', to:'Bamboo 2300m', km:10.2, stay:'Bamboo'},
+      {from:'Bamboo', to:'Deurali 3152m', km:17.6, stay:'Deurali'},
+      {from:'Deurali', to:'MBC → ABC 4131m', km:24.5, stay:'Annapurna Base Camp'},
+      {from:'ABC', to:'原路下到 Bamboo', km:37.9, stay:'Bamboo'},
+      {from:'Bamboo', to:'回 Siwai 出山', km:47.7, stay:'Siwai'}
+    ]
+  },
+  'maclehose-trail': {
+    region:'中国香港 · 西贡北潭涌 → 屯门',
+    intro:'麦理浩径 100 公里，十段，北潭涌起步，屯门收尾。前两段是西贡的沙滩和海（浪茄、西湾、咸田湾），中段翻大老山、走狮子山南腰，后段是城门水塘、铅矿坳、荃锦坳一线山脊，最后两段落回屯门。全程有路牌，有补给，有营地，一天一段轻装能走，重装连走也行。',
+    transport:'过关后地铁到钻石山，转 92 路到西贡，再转 94 路到北潭涌。或者从沙田坐 85K 转 94。终点屯门有轻铁和巴士回市区。',
+    seasons:[['10–12 月','最舒服，干爽'],['1–3 月','凉，山上多雾'],['4–9 月','热、雨、台风，别碰'],['周末','第二段人多，能错开就错开']],
+    days:[
+      {from:'北潭涌', to:'浪茄 → 北潭凹营地', km:24.0, stay:'北潭凹营地'},
+      {from:'北潭凹', to:'嶂上 → 水浪窝 → 昂平营地', km:39.9, stay:'昂平营地'},
+      {from:'昂平', to:'大老山 → 大埔公路 → 城门水塘 → 铅矿坳营地', km:67.6, stay:'铅矿坳营地'},
+      {from:'铅矿坳', to:'荃锦坳 → 田夫仔营地', km:83.0, stay:'田夫仔营地'},
+      {from:'田夫仔', to:'屯门', km:98.1, stay:'屯门'}
+    ]
+  },
   'taniantaweng-2026': {
     region:'西藏 · 昌都 · 芒康县 → 左贡县',
     intro:'他念他翁在昌都，芒康和左贡之间，主峰大米勇 6324 米。看海线从盐井这边的拉岗村上，翻三道 4900 米上下的垭口，经过乌格曲隆错、错呷婆这些海子，从巴藏方向出去。47.7 公里，轻装五六天走完，马帮能跟。',
@@ -415,7 +444,7 @@ function sparkSvg(spark, w, h){
 const LEVEL_NAME = ['轻松','入门','进阶','强线','硬核'];
 function dotHtml(level){
   if(!level) return '';
-  let out = '<span class="dots" title="难度：'+LEVEL_NAME[level-1]+'">';
+  let out = '<span class="dots" title="强度：'+LEVEL_NAME[level-1]+'">';
   for(let i=1;i<=5;i++) out += `<b class="${i<=level?'on':''}">●</b>`;
   return out + '</span>';
 }
@@ -456,9 +485,15 @@ function renderHome(){
   S.cat.forEach(c=>{ if(c.prov) cnt[c.prov] = (cnt[c.prov]||0)+1; });
   const provs = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   const sel = document.getElementById('prov');
-  sel.innerHTML = `<option value="">全部省份（${S.cat.length}）</option>` + provs.map(p=>`<option value="${p}">${p}（${cnt[p]}）</option>`).join('');
+  sel.innerHTML = `<option value="">全部地区（${S.cat.length}）</option>` + provs.map(p=>`<option value="${p}">${p}（${cnt[p]}）</option>`).join('');
   sel.onchange = ()=>{ S.prov = sel.value; drawGrid(); };
   S.prov = '';
+  // 强度下拉
+  const lcnt = {}; S.cat.forEach(c=>{ if(c.level) lcnt[c.level] = (lcnt[c.level]||0)+1; });
+  const lsel = document.getElementById('lvl');
+  lsel.innerHTML = `<option value="">全部强度</option>` + LEVEL_NAME.map((n,i)=> lcnt[i+1]? `<option value="${i+1}">${'●'.repeat(i+1)}${'○'.repeat(4-i)} ${n}（${lcnt[i+1]}）</option>`:'').join('');
+  lsel.onchange = ()=>{ S.lvl = lsel.value ? +lsel.value : 0; drawGrid(); };
+  S.lvl = 0;
   S.filter = 'all';
   drawGrid();
   document.getElementById('q').addEventListener('input', e=>{ S.q = e.target.value.trim(); drawGrid(); });
@@ -470,6 +505,7 @@ function drawGrid(){
   const list = S.cat.filter(c=>{
     if(!f(c)) return false;
     if(S.prov && c.prov !== S.prov) return false;
+    if(S.lvl && c.level !== S.lvl) return false;
     if(!q) return true;
     return (c.name+' '+(c.nameEn||'')+' '+c.slug).toLowerCase().includes(q);
   });
@@ -683,7 +719,8 @@ function buildDays(guide){
     let km = Math.min(d.km, totalKm);
     if(i < guide.days.length-1){
       // 在 km±1.2km 找最低点
-      const lo = Math.max(prev+1, km-1.2), hi = Math.min(totalKm-1, km+1.2);
+      const sw = Math.min(1.2, (km - prev) * 0.3);
+      const lo = Math.max(prev+0.3, km-sw), hi = Math.min(totalKm-1, km+sw);
       let bestK=km, bestE=1e9;
       for(let k=lo;k<=hi;k+=0.2){ const e=eleAtKm(k); if(e<bestE){ bestE=e; bestK=k; } }
       km = Math.round(bestK*10)/10;
@@ -709,7 +746,7 @@ function renderPanel(gj, guide){
   const p = gj.properties;
   const name = p.name || (S.cat.find(c=>c.file===S.file)||{}).name || '';
   document.getElementById('rTitle').textContent = name;
-  document.getElementById('rSub').textContent = guide ? guide.region : '中国徒步线路 · 3D 路书';
+  document.getElementById('rSub').textContent = guide ? guide.region : '徒步线路 · 3D 路书';
   const ele = p.ele, el = document.getElementById('rScroll');
   let h = '';
   if(guide) h += `<p class="lede">${guide.intro}</p>`;
@@ -719,8 +756,10 @@ function renderPanel(gj, guide){
       <div class="stat"><b>${p.eleMax}</b><span>最高 m</span></div>
       <div class="stat"><b>${p.eleMin}</b><span>最低 m</span></div>
     </div>`;
-  const lv = (S.cat.find(c=>c.file===S.file)||{}).level;
-  if(lv) h += `<div class="lvrow">难度 ${dotHtml(lv)}<span>${LEVEL_NAME[lv-1]}</span></div>`;
+  const cur = S.cat.find(c=>c.file===S.file)||{};
+  const lv = cur.level;
+  if(lv) h += `<div class="lvrow">强度 ${dotHtml(lv)}<span>${LEVEL_NAME[lv-1]}</span>` +
+    (cur.intl? `<em>SAC ${cur.intl.sac}</em><em>当地常说 ${cur.intl.local}</em>` : '') + `</div>`;
   h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载 GPX（两步路 / Garmin / 手表可导入）</button></div>`;
   if(guide) h += `<div class="card2"><h3>怎么到起点</h3><p>${guide.transport}</p></div>`;
   if(S.days.length){
@@ -969,8 +1008,9 @@ const PAGES = {
     <p>所以每条线都做成三样东西：能在真实地形上转着看的地图；能用的路书，每天多少公里、住哪、什么时候去；一个能导进两步路的 GPX。</p>
     <h2>数据哪来的</h2>
     <p>轨迹来自两步路、六只脚上用户公开的实测 GPX。地形用 AWS Terrain Tiles，影像用 Esri World Imagery，首页封面和卡片里的卫星图是我用 Esri 影像自己拼的。实景照片目前只有他念他翁那 19 张，来自昌都市旅游发展局公开文章，图下面标了出处，侵权就删。路书文字是我翻 8264、两步路和一堆公众号攻略整理的，拿不准的地方会写出来。</p>
+    <p>国外和境外两条：ABC 的轨迹是 keitreks.com 上一条 2025 年 10 月实测的 GPX（Ohana 路线，从 Siwai 起）；麦理浩径的轨迹和营地位置来自一个公开整理的香港远足径 GPX 仓库，分段对照过渔护署的资料。</p>
     <h2>现在</h2>
-    <p>线路库收了 <b id="docCount"></b> 条线，目前只有他念他翁两条写完了路书，剩下的在补。</p>
+    <p>线路库收了 <b id="docCount"></b> 条线，写完整路书的有四条：他念他翁两条、尼泊尔 ABC、香港麦理浩径。剩下的在补。</p>
     <p>发现数据错了、漏了哪条线、想推荐一条，都发 <a href="mailto:${MAIL}">${MAIL}</a>。</p>
     <p style="color:#8f9cab;font-size:12.5px;margin-top:22px">最后更新 2026 年 12 月。</p>`}
 };

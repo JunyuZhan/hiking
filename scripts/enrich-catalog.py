@@ -14,6 +14,8 @@ SHORT = {
     '香港特别行政区': '香港', '澳门特别行政区': '澳门',
 }
 
+OVERRIDE = {'abc-trek.json': '尼泊尔', 'maclehose-trail.json': '香港'}
+
 def short(name):
     if name in SHORT:
         return SHORT[name]
@@ -70,7 +72,7 @@ def level_of(km, gain, elemax):
     if s < 1.5: return 1
     if s < 3: return 2
     if s < 5: return 3
-    if s < 7.5: return 4
+    if s < 8.5: return 4
     return 5
 
 def main():
@@ -90,7 +92,9 @@ def main():
             pr = which_prov(p[0], p[1], provs)
             if pr:
                 votes[pr] = votes.get(pr, 0) + 1
-        if c['file'] == 'shishapangma.json':
+        if c['file'] in OVERRIDE:
+            c['prov'] = OVERRIDE[c['file']]
+        elif c['file'] == 'shishapangma.json':
             c['prov'] = '西藏'  # 边境线上，省界多边形判不进去
         elif votes:
             c['prov'] = max(votes, key=votes.get)
