@@ -1,0 +1,162 @@
+[
+ {
+  "name": "加曲隆营地",
+  "lat": 29.0533069,
+  "lng": 98.5255408,
+  "type": "hut",
+  "name_en": "Junction camp site",
+  "ele": 4394
+ },
+ {
+  "name": "4400营地",
+  "lat": 29.0459747,
+  "lng": 98.5315543,
+  "type": "hut",
+  "name_en": "4400 camp site",
+  "ele": 4248
+ },
+ {
+  "name": "各荣",
+  "lat": 29.1967039,
+  "lng": 98.2369794,
+  "type": "village",
+  "name_en": "Gerong",
+  "ele": 4387
+ },
+ {
+  "name": "曲登乡",
+  "lat": 29.4442643,
+  "lng": 98.2834491,
+  "type": "village",
+  "name_en": "Chörten",
+  "ele": 3219
+ },
+ {
+  "name": "拉岗",
+  "lat": 29.0241464,
+  "lng": 98.5764491,
+  "type": "village",
+  "name_en": "Lagang",
+  "ele": 3446
+ },
+ {
+  "name": "嘎仓",
+  "lat": 29.0397935,
+  "lng": 98.5786271,
+  "type": "village",
+  "name_en": "Gacang",
+  "ele": 3023
+ },
+ {
+  "name": "布尔维喀",
+  "lat": 29.0396059,
+  "lng": 98.5883796,
+  "type": "village",
+  "name_en": "Buerweika",
+  "ele": 2602
+ },
+ {
+  "name": "南加米勇",
+  "lat": 29.1463706,
+  "lng": 98.4758448,
+  "type": "peak",
+  "name_en": "Namgyalmiyong",
+  "ele": 5701
+ },
+ {
+  "name": "加达村",
+  "lat": 29.044592,
+  "lng": 98.5913003,
+  "type": "village",
+  "name_en": "Gyadag",
+  "ele": 2325
+ },
+ {
+  "name": "勒丁",
+  "lat": 29.0142391,
+  "lng": 98.5991621,
+  "type": "village",
+  "name_en": "Leding",
+  "ele": 2559
+ },
+ {
+  "name": "湖泊KW",
+  "lat": 29.0386618,
+  "lng": 98.4649018,
+  "type": "water",
+  "name_en": "Lake KW",
+  "ele": 4747
+ },
+ {
+  "name": "湖泊kk",
+  "lat": 29.0866378,
+  "lng": 98.5100126,
+  "type": "water",
+  "name_en": "Lake KK",
+  "ele": 4787
+ },
+ {
+  "name": "纳西民族乡",
+  "lat": 29.0341636,
+  "lng": 98.606343,
+  "type": "village",
+  "name_en": "Jangpa Miri",
+  "ele": 2619
+ },
+ {
+  "name": "上盐井村",
+  "lat": 29.0451938,
+  "lng": 98.6074607,
+  "type": "village",
+  "name_en": "Yargadoi",
+  "ele": 2644
+ },
+ {
+  "name": "熟地米勇",
+  "lat": 29.1154251,
+  "lng": 98.5048664,
+  "type": "peak",
+  "name_en": "Shudimiyong",
+  "ele": 5816
+ },
+ {
+  "name": "错呷婆",
+  "lat": 29.1529999,
+  "lng": 98.4045625,
+  "type": "water",
+  "name_en": "Cuoxiapo",
+  "ele": 4718
+ },
+ {
+  "name": "滚热",
+  "lat": 29.0579329,
+  "lng": 98.6028528,
+  "type": "village",
+  "name_en": "Gunre",
+  "ele": 2373
+ },
+ {
+  "name": "乌格曲隆错",
+  "lat": 29.1699735,
+  "lng": 98.4334463,
+  "type": "water",
+  "name_en": "Wugequlongcuo",
+  "ele": 4609
+ },
+ {
+  "name": "湖泊ks",
+  "lat": 29.0143357,
+  "lng": 98.4913714,
+  "type": "water",
+  "name_en": "Lake KS",
+  "ele": 4569
+ },
+ {
+  "name": "达许",
+  "lat": 29.0648539,
+  "lng": 98.5970807,
+  "type": "village",
+  "name_en": "Daxoi",
+  "ele": 2520
+ }
+]
