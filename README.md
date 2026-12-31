@@ -17,6 +17,13 @@
 - **GPX 导出**：面板顶部「⬇ 下载 GPX」，含整条轨迹（逐点海拔）+ 营地/垭口/POI 航点，可导入两步路、六只脚、Garmin、COROS、SUUNTO。
 - **站务文档**：用户条款 / 隐私政策 / 免责声明 / 使用说明 / 关于（`#/p/terms|privacy|disclaimer|help|about`）。
 
+## 路书（guides）
+
+- 只有 `index.html` 里 `GUIDES` 的 4 条是逐日实测行程（他念他翁两条、ABC、麦理浩径）。
+- 其余 134 条用 `data/guides.json`：简介、怎么到起点、耗时和路况、路线分段、最佳季节，都来自同一数据源 hikinginchina.com 对应线路页的中文原文。
+- 逐日行程：按源页「耗时」里的总天数、把总里程均分，日终点的住宿取轨迹旁最近的营地 POI（≤2.5 km），没有就取最近的任意 POI（≤1 km），再没有写「就近扎营」。页面上明确标了这是参考值。
+- 要加新线路：`fetch-guides.py` → `parse-guides.py` → `enrich-catalog.py` → `make-covers.py`。
+
 ## 国际 / 境外线路
 
 | 线路 | 文件 | 轨迹来源 | 强度 | 备注 |
@@ -34,6 +41,7 @@
 | `data/poi/*.json` | 85 个 POI 文件（name/name_en/type: water|peak|hut|village/lat/lng，运行时用轨迹插值补海拔） |
 | `data/poi-salt.json` / `data/poi-2026.json` | 他念他翁两条线路的 POI（含 ele） |
 | `data/catalog.json` | 线路目录：file/slug/name/nameEn/dist/gain/eleMin/eleMax/s/e/poi/spark（80 点海拔缩略曲线）/prov（省份）/level（强度 1–5） |
+| `data/guides.json` | 135 条国内线路的路书文本（简介/怎么到起点/耗时/难度/路面/补给/分段/最佳季节），由 `scripts/fetch-guides.py` 抓 hikinginchina.com 的中文线路页、`scripts/parse-guides.py` 解析生成；手写的 4 条（他念他翁两条、ABC、麦理浩径）仍在 index.html 的 GUIDES 里，优先用 |
 | `data/photos.json` | 实景照片登记：只对真正有照片的线路登记（目前他念他翁 19 张，来源＝昌都市旅游发展局 2024-02-20 文章）。没有照片的线路不借图，卡片上显示本线路封面并注明是本站绘制 |
 | `data/geo/provinces.json` | 阿里 DataV 全国省界，用来给线路判省份（`scripts/enrich-catalog.py`） |
 | `data/covers/*.jpg` | 136 张 480×270 封面图（Esri 卫星瓦片拼接 + 轨迹叠加），由 `scripts/make-covers.py` 生成 |

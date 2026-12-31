@@ -135,6 +135,16 @@
   .lvrow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin:-6px 0 12px}
   .lvrow .dots{font-size:11px}
   .lvrow span{color:#c3ced9}
+  .facts{display:grid;gap:7px;font-size:12.5px;line-height:1.65}
+  .facts b{display:block;font-weight:600;color:#c3ced9;font-size:11.5px;letter-spacing:.04em;margin-bottom:1px}
+  .facts span{color:var(--dim)}
+  .segs{display:grid;gap:9px}
+  .seg{font-size:12px;line-height:1.65;cursor:pointer;padding:6px 8px;margin:-6px -8px;border-radius:8px}
+  .seg:hover{background:rgba(255,255,255,.04)}
+  .seg .h{color:#dbe5ef;font-weight:600}
+  .seg .h i{font-style:normal;color:var(--accent);font-weight:400;margin-left:6px;font-size:11px}
+  .seg p{color:var(--dim)}
+  .note{font-size:11px;color:#7e8b99;margin-top:6px;line-height:1.6}
   .lvrow em{font-style:normal;color:#9aa7b4;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 8px;font-size:10.5px}
   .foot{font-size:11px;color:var(--dim);line-height:1.7;margin-top:6px}
   .foot a{color:#b9c5d1}
@@ -429,6 +439,21 @@ const S = {cat:[], route:null, pois:[], markers:[], map:null, flat:[], cum:[], t
 
 /* ================= 首页 ================= */
 function fmt(n){ return n==null? '—' : (Math.round(n*10)/10) }
+/* data/guides.json 的结构 → 和手写 GUIDES 同形 */
+function normGuide(g){
+  return {
+    auto:true, intro:g.i||'', transport:g.tr||'',
+    region: g.rg ? g.rg + ' · 中国' : '',
+    seasons: g.se ? [['最佳季节', g.se]] : [],
+    facts: [['耗时',g.du],['难度',g.df],['路面',g.sf],['补给',g.sp],['进山手续',g.pm]].filter(x=>x[1]),
+    segments: g.sg||[], de: g.de||0
+  };
+}
+function gOf(file){
+  const b = file.replace('.json','');
+  const c = (S.cat||[]).find(x=>x.file===file);
+  return GUIDES[b] || (S.guides && (S.guides[b] || (c && S.guides[c.slug]))) || null;
+}
 function coverUrl(file){ return 'data/covers/' + file.replace('.json','') + '.jpg'; }
 
 function sparkSvg(spark, w, h){
@@ -451,7 +476,7 @@ function dotHtml(level){
 
 const FILTERS = [
   {id:'all',  label:'全部',        fn:c=>true},
-  {id:'guide',label:'有路书',      fn:c=>!!GUIDES[c.file.replace('.json','')]},
+  {id:'guide',label:'逐日行程',    fn:c=>{ const g=gOf(c.file); return !!(g && !g.auto); }},
   {id:'short',label:'50 公里内',   fn:c=>(c.dist||0) <= 50000},
   {id:'mid',  label:'50–100 公里', fn:c=>(c.dist||0) > 50000 && (c.dist||0) < 100000},
   {id:'long', label:'100 公里以上',fn:c=>(c.dist||0) >= 100000}
@@ -459,7 +484,7 @@ const FILTERS = [
 
 function renderHome(){
   const totalKm = S.cat.reduce((a,c)=>a+(c.dist||0),0)/1000;
-  const nGuide = S.cat.filter(c=>GUIDES[c.file.replace('.json','')]).length;
+  const nGuide = S.cat.filter(c=>gOf(c.file)).length;
   document.getElementById('homeNums').innerHTML = `
     <div><b>${S.cat.length}</b><span>条线路</span></div>
     <div><b>${Math.round(totalKm).toLocaleString()}</b><span>公里总和</span></div>
@@ -512,7 +537,7 @@ function drawGrid(){
   document.getElementById('libCount').textContent = `共 ${list.length} 条`;
   document.getElementById('empty').style.display = list.length? 'none':'block';
   document.getElementById('grid').innerHTML = list.map(c=>{
-    const hasGuide = !!GUIDES[c.file.replace('.json','')];
+    const hasGuide = !!gOf(c.file);
     return `<div class="card" data-file="${c.file}">
       <div class="thumb">
         <img loading="lazy" src="${coverUrl(c.file)}" alt="${c.name}">
@@ -638,16 +663,19 @@ async function loadRouteData(file){
   if(seq!==loadSeq) return;
   if(S.flying) stopFly();
   S.route = gj; S.pois = pois || [];
-  S.flat = (gj.geometry.type==='MultiLineString'? gj.geometry.coordinates : [gj.geometry.coordinates]).flat();
-  // 累计距离
+  const _lines = gj.geometry.type==='MultiLineString'? gj.geometry.coordinates : [gj.geometry.coordinates];
+  S.flat = _lines.flat();
+  // 累计距离（分段之间不连续，跨段的"跳点"不算里程）
+  S.segStart = new Set(); { let k=0; _lines.forEach((l,i)=>{ if(i>0) S.segStart.add(k); k+=l.length; }); }
   S.cum = [0];
   for(let i=1;i<S.flat.length;i++){
     const [x1,y1]=S.flat[i-1],[x2,y2]=S.flat[i];
-    S.cum.push(S.cum[i-1] + hav(y1,x1,y2,x2));
+    S.cum.push(S.cum[i-1] + (S.segStart.has(i)? 0 : hav(y1,x1,y2,x2)));
   }
   S.total = S.cum[S.cum.length-1];
   // 指南
-  const guide = GUIDES[base];
+  const guide = gOf(base);
+  if(guide && !guide.days && guide.de) guide.days = estDays(guide.de);
   // POI 距起点 km
   S.pois.forEach(p=>{ const n = nearestOf(p.lng, p.lat); p.km = n.km; p.off = n.d; if(!p.ele) p.ele = Math.round(eleAtKm(p.km)); });
   S.pois = S.pois.filter(p=>p.off < 900);
@@ -710,6 +738,29 @@ function eleAtKm(km){
   return ele[i0] + (ele[i1]-ele[i0])*(i-i0);
 }
 
+/* 没有逐日资料的线路：按「耗时」给的天数把总里程均分，营地取轨迹旁最近的营地标记 */
+function estDays(n){
+  const total = S.total/1000, out = [], camps = S.pois.filter(p=>p.type==='hut');
+  let prevStay = '起点';
+  for(let i=1;i<=n;i++){
+    const km = i===n ? total : +(total*i/n).toFixed(1);
+    let stay = '终点';
+    if(i < n){
+      let best=null;
+      camps.forEach(p=>{ const d=Math.abs(p.km-km); if(!best || d<best.d) best={p,d}; });
+      if(!(best && best.d<=2.5)){
+        best=null;
+        S.pois.forEach(p=>{ const d=Math.abs(p.km-km); if(!best || d<best.d) best={p,d}; });
+        if(!(best && best.d<=1.0)) best=null;
+      }
+      stay = best ? best.p.name : '就近扎营';
+    }
+    out.push({from:prevStay, to:stay, km, stay});
+    prevStay = stay;
+  }
+  return out;
+}
+
 /* 用海拔剖面把「日终点」吸附到附近最低点（营地一般在水边低处） */
 function buildDays(guide){
   const totalKm = S.total/1000;
@@ -746,7 +797,8 @@ function renderPanel(gj, guide){
   const p = gj.properties;
   const name = p.name || (S.cat.find(c=>c.file===S.file)||{}).name || '';
   document.getElementById('rTitle').textContent = name;
-  document.getElementById('rSub').textContent = guide ? guide.region : '徒步线路 · 3D 路书';
+  const _cur = S.cat.find(c=>c.file===S.file)||{};
+  document.getElementById('rSub').textContent = (guide && guide.region) ? guide.region : ((_cur.prov||'') + ' · 3D 路书');
   const ele = p.ele, el = document.getElementById('rScroll');
   let h = '';
   if(guide) h += `<p class="lede">${guide.intro}</p>`;
@@ -761,10 +813,19 @@ function renderPanel(gj, guide){
   if(lv) h += `<div class="lvrow">强度 ${dotHtml(lv)}<span>${LEVEL_NAME[lv-1]}</span>` +
     (cur.intl? `<em>SAC ${cur.intl.sac}</em><em>当地常说 ${cur.intl.local}</em>` : '') + `</div>`;
   h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载 GPX（两步路 / Garmin / 手表可导入）</button></div>`;
-  if(guide) h += `<div class="card2"><h3>怎么到起点</h3><p>${guide.transport}</p></div>`;
-  if(S.days.length){
-    h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3><div id="days"></div>
-      <p style="margin-top:6px;color:#8f9cab;font-size:11px">点一天，地图飞到那天的营地</p></div>`;
+  if(guide && guide.transport) h += `<div class="card2"><h3>怎么到起点</h3><p>${guide.transport}</p></div>`;
+  if(guide && guide.facts && guide.facts.length){
+    h += `<div class="card2"><h3>耗时和路况</h3><div class="facts">` +
+      guide.facts.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('') + `</div></div>`;
+  }
+  if(S.days.length>1){
+    h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3><div id="days"></div>` +
+      `<p class="note">${guide && guide.auto ? '线路页只给了总天数，这里按总里程均分，住宿取轨迹旁最近的营地标记，只能当个大概，不是官方行程。' : '点一天，地图飞到那天的营地'}</p></div>`;
+  }
+  if(guide && guide.segments && guide.segments.length){
+    h += `<div class="card2"><h3>分段 · ${guide.segments.length} 段</h3><div class="segs">` +
+      guide.segments.map((g,i)=>`<div class="seg" data-i="${i}"><div class="h">${g[0]||('第 '+(i+1)+' 段')}${g[1]?`<i>${g[1]}</i>`:''}</div><p>${g[2]||''}</p></div>`).join('') +
+      `</div><p class="note">点一段，地图飞过去</p></div>`;
   }
   h += `<div class="card2"><h3>海拔剖面</h3>
       <svg id="profile" viewBox="0 0 320 112" preserveAspectRatio="none"></svg>
@@ -778,7 +839,13 @@ function renderPanel(gj, guide){
   el.innerHTML = h;
 
   const bg = document.getElementById('btnGpx'); if(bg) bg.onclick = dowloadGpx;
-  if(S.days.length) renderDays();
+  if(S.days.length>1) renderDays();
+  document.querySelectorAll('.seg').forEach(el=>el.addEventListener('click',()=>{
+    const g = gOf(S.file); if(!g) return;
+    const seg = g.segments[+el.dataset.i]; const m = (seg[1]||'').match(/([0-9.]+)[^0-9]*([0-9.]+)/);
+    const km = m ? (+m[1] + +m[2])/2 : S.total/2000;
+    S.map.easeTo({center:S.flat[idxAtKm(Math.min(km, S.total/1000-0.1))], zoom:13.2, pitch:58, bearing:S.map.getBearing(), duration:1300});
+  }));
   renderProfile(gj);
   renderPoiList();
 }
@@ -1010,7 +1077,7 @@ const PAGES = {
     <p>轨迹来自两步路、六只脚上用户公开的实测 GPX。地形用 AWS Terrain Tiles，影像用 Esri World Imagery，首页封面和卡片里的卫星图是我用 Esri 影像自己拼的。实景照片目前只有他念他翁那 19 张，来自昌都市旅游发展局公开文章，图下面标了出处，侵权就删。路书文字是我翻 8264、两步路和一堆公众号攻略整理的，拿不准的地方会写出来。</p>
     <p>国外和境外两条：ABC 的轨迹是 keitreks.com 上一条 2025 年 10 月实测的 GPX（Ohana 路线，从 Siwai 起）；麦理浩径的轨迹和营地位置来自一个公开整理的香港远足径 GPX 仓库，分段对照过渔护署的资料。</p>
     <h2>现在</h2>
-    <p>线路库收了 <b id="docCount"></b> 条线，写完整路书的有四条：他念他翁两条、尼泊尔 ABC、香港麦理浩径。剩下的在补。</p>
+    <p>线路库收了 <b id="docCount"></b> 条线，每一条都有路书：简介、怎么到起点、耗时和路况、最佳季节、路线分段。他念他翁两条、尼泊尔 ABC、香港麦理浩径是逐日行程，其余线路的逐日是按总天数把里程均分的参考版，营地取轨迹旁最近的标记。</p>
     <p>发现数据错了、漏了哪条线、想推荐一条，都发 <a href="mailto:${MAIL}">${MAIL}</a>。</p>
     <p style="color:#8f9cab;font-size:12.5px;margin-top:22px">最后更新 2026 年 12 月。</p>`}
 };
@@ -1233,10 +1300,12 @@ function hav(lat1,lon1,lat2,lon2){
 
 /* ================= 启动 ================= */
 (async function(){
-  const [cat, photos] = await Promise.all([
+  const [cat, photos, guides] = await Promise.all([
     fetch('data/catalog.json').then(r=>r.json()),
-    fetch('data/photos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+    fetch('data/photos.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+    fetch('data/guides.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
   ]);
+  S.guides = {}; Object.keys(guides||{}).forEach(k=>{ S.guides[k] = normGuide(guides[k]); });
   S.photos = photos || {};
   S.cat = cat.sort((a,b)=> (b.dist||0)-(a.dist||0));
   renderHome();
