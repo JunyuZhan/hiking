@@ -8,9 +8,9 @@
 
 ## 当前功能
 
-- **线路库首页**：136 条线路的封面卡片（卫星影像 + 轨迹线，`data/covers/*.jpg`），可搜索、可按里程筛选；卡片底部叠一条海拔缩略曲线。
+- **线路库首页**：136 条线路的封面卡片（卫星影像 + 轨迹线，`data/covers/*.jpg`），可搜索、按里程筛选、按省份下拉筛选；卡片显示省份、里程、爬升和难度点（●○○○○）；底部叠一条海拔缩略曲线。
 - **3D 地图**：MapLibre GL JS 5.6（本地 vendored）+ Esri World Imagery 卫星 + AWS Terrain Tiles（terrarium）地形，terrain exaggeration 1.0。
-- **手势 / 视角**：单指拖动平移、双指捏合缩放、双指扭转旋转、双指上下拖俯仰；电脑右键（或 Ctrl+左键）拖动旋转/俯仰；右上角 俯仰▲▼ / 左转↺ / 右转↻ 按钮；右下角 俯视、正北。
+- **手势 / 视角**：单指拖动平移、双指捏合缩放、双指扭转旋转、双指上下拖俯仰；电脑右键（或 Ctrl+左键）拖动旋转/俯仰；右上角一个半透明圆形方向盘（四向箭头 + 指南针，悬停变实，空白处拖动=旋转/俯仰）；右下角 俯视、正北。
 - **路书面板**：简介 → 里程/爬升/最高/最低 → 行程安排（逐日：起止、公里、↑爬升 ↓下降、宿营地及海拔）→ 海拔剖面（悬停读数、垭口标注、D1..Dn 分界线）→ 沿途关键点 → 季节 → 管控提醒。
 - **地图标注**：轨迹线（每日分段着色）、起点/终点、每天宿营点 D1..Dn、每 5/10 公里里程标签（随缩放显隐）、POI 标记（海子/山峰/营地/村落）。
 - **3D 沿线导览**：🚶 小人沿轨迹从起点走到终点，镜头跟随并自动转向，HUD 显示已走里程/进度/当前海拔；用户拖动或调角度立即停止。
@@ -24,7 +24,8 @@
 | `data/trails/*.json` | 94 个轨迹文件（GeoJSON LineString/MultiLineString，properties: name/nameEn/source/s/e/ele[]/dist/eleMin/eleMax/eleGain） |
 | `data/poi/*.json` | 85 个 POI 文件（name/name_en/type: water|peak|hut|village/lat/lng，运行时用轨迹插值补海拔） |
 | `data/poi-salt.json` / `data/poi-2026.json` | 他念他翁两条线路的 POI（含 ele） |
-| `data/catalog.json` | 线路目录：file/slug/name/nameEn/dist/gain/eleMin/eleMax/s/e/poi/spark（80 点海拔缩略曲线） |
+| `data/catalog.json` | 线路目录：file/slug/name/nameEn/dist/gain/eleMin/eleMax/s/e/poi/spark（80 点海拔缩略曲线）/prov（省份）/level（难度 1–5） |
+| `data/geo/provinces.json` | 阿里 DataV 全国省界，用来给线路判省份（`scripts/enrich-catalog.py`） |
 | `data/covers/*.jpg` | 136 张 480×270 封面图（Esri 卫星瓦片拼接 + 轨迹叠加），由 `scripts/make-covers.py` 生成 |
 | `data/photos/` | 19 张实景照片（昌都市旅游发展局公开文章，标注来源，侵删） |
 | `vender/` | maplibre-gl.js / .css 5.6.0 |
@@ -60,4 +61,4 @@ Cloudflare Pages 直连 GitHub 仓库 `JunyuZhan/hiking`（分支 main）：
 - [ ] 照片按线路归属，而不是按类型轮播
 - [ ] 手机端实机触控回归（双指旋转/俯仰）
 - [ ] 封面图重生成：`python3 scripts/make-covers.py`（已存在且 >3KB 的跳过，删掉即可重做）
-- [ ] 线路库按省份/难度/天数筛选
+- [ ] 线路库按难度筛选（现在只按里程 + 省份）

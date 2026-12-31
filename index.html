@@ -49,6 +49,13 @@
   .chip{font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:#a9b7c6;cursor:pointer;font-family:inherit}
   .chip:hover{color:#fff;border-color:rgba(255,255,255,.3)}
   .chip.on{background:#e9eef3;color:#0d1117;border-color:#e9eef3;font-weight:600}
+  .filters2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #prov{appearance:none;-webkit-appearance:none;background:rgba(13,17,23,.65);border:1px solid var(--line);border-radius:999px;
+    color:#cfd9e3;font-size:12.5px;padding:9px 32px 9px 15px;font-family:inherit;cursor:pointer;outline:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239aa7b4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center}
+  #prov:hover,#prov:focus{border-color:rgba(255,255,255,.35);color:#fff}
+  #prov option{background:#111820;color:#e6edf4}
   .search input{width:250px;background:none;border:1px solid var(--line);border-radius:999px;color:#fff;font-size:13px;padding:9px 15px;outline:none;font-family:inherit}
   .search input::placeholder{color:#66798c}
   .search input:focus{border-color:var(--accent)}
@@ -61,7 +68,10 @@
   .card .thumb .spark{position:absolute;left:0;right:0;bottom:0;height:38px;display:block;width:100%}
   .card .tag{position:absolute;top:10px;left:10px;font-size:10.5px;letter-spacing:.08em;background:rgba(10,14,20,.78);color:var(--accent);padding:3px 8px;border-radius:5px;border:1px solid rgba(255,176,46,.4)}
   .card h3{margin:12px 0 5px;font-size:16.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card .meta{font-size:12px;color:#8496a8;font-variant-numeric:tabular-nums}
+  .card .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#8496a8;font-variant-numeric:tabular-nums}
+  .dots{letter-spacing:1.5px;font-size:9.5px;white-space:nowrap}
+  .dots b{font-weight:400;color:rgba(255,255,255,.16)}
+  .dots b.on{color:#ffb02e}
   .card .meta i{font-style:normal;color:#3f4e5d;margin:0 6px}
   .empty{color:var(--dim);font-size:13px;padding:40px 0}
 
@@ -122,6 +132,9 @@
 
   .warn{border-color:rgba(255,110,90,.45);background:rgba(255,90,70,.12)}
   .warn h3{color:#ffb4a6}.warn p{color:#ffd7cf}
+  .lvrow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim);margin:-6px 0 12px}
+  .lvrow .dots{font-size:11px}
+  .lvrow span{color:#c3ced9}
   .foot{font-size:11px;color:var(--dim);line-height:1.7;margin-top:6px}
   .foot a{color:#b9c5d1}
 
@@ -153,14 +166,22 @@
   .day-mk .l{font-size:10.5px;font-weight:700;color:#1a1200;background:#ffb02e;padding:1px 5px;border-radius:4px;white-space:nowrap}
   .poi-mk.daybreak .p{background:#ffb02e;color:#1a1200;font-size:11px}
 
-  /* ---------- 视图控制（俯仰/旋转） ---------- */
-  #viewctl{position:absolute;right:16px;top:78px;z-index:9;display:flex;flex-direction:column;gap:6px}
-  #viewctl .row{display:flex;gap:6px}
-  #viewctl button{width:42px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(13,17,23,.82);
-    color:#e7eef5;font-size:11px;cursor:pointer;backdrop-filter:blur(8px);display:grid;place-items:center;line-height:1}
-  #viewctl button:hover{border-color:var(--accent);color:var(--accent)}
-  #viewctl button b{display:block;font-size:14px}
-  #viewctl .hint{font-size:10px;color:var(--dim);text-align:right;background:rgba(13,17,23,.6);border-radius:6px;padding:3px 6px}
+  /* ---------- 视角罗盘（圆形方向盘：四向箭头，半透明，悬停变实） ---------- */
+  #pad{position:absolute;right:16px;top:76px;z-index:9;width:112px;height:112px;opacity:.34;transition:opacity .18s ease;touch-action:none}
+  #pad:hover,#pad.dragging,#pad:focus-within{opacity:1}
+  #pad .ring{position:relative;width:100%;height:100%;border-radius:50%;background:rgba(10,14,20,.5);
+    border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:grab}
+  #pad .ring:active{cursor:grabbing}
+  #pad .arr{position:absolute;width:34px;height:34px;padding:0;border:none;border-radius:50%;background:none;color:#e2eaf2;
+    cursor:pointer;display:grid;place-items:center;touch-action:none}
+  #pad .arr:hover{background:rgba(255,255,255,.16);color:var(--accent)}
+  #pad .arr svg{width:18px;height:18px;display:block;pointer-events:none}
+  #pad .up{top:1px;left:50%;transform:translateX(-50%)}
+  #pad .down{bottom:1px;left:50%;transform:translateX(-50%) rotate(180deg)}
+  #pad .left{left:1px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+  #pad .right{right:1px;top:50%;transform:translateY(-50%) rotate(90deg)}
+  #pad .needle{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none}
+  #pad .needle svg{width:100%;height:100%;display:block}
 
   #fly{position:absolute;right:18px;bottom:22px;z-index:9;display:flex;gap:8px;align-items:center}
   .btn-fly{background:var(--accent);color:#1a1200;font-weight:700;font-size:13.5px;padding:12px 18px;border-radius:999px;border:none;cursor:pointer;
@@ -173,11 +194,6 @@
   #hud .km{color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}
   #hud .bar{width:120px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}
   #hud .bar i{display:block;height:100%;width:0;background:var(--accent)}
-
-  #compass{position:absolute;top:78px;right:64px;z-index:8;width:46px;height:46px;border-radius:50%;
-    background:rgba(13,17,23,.72);border:1px solid var(--line);backdrop-filter:blur(8px);pointer-events:none}
-  #compass svg{width:100%;height:100%}
-  #compass .needle{transform-origin:23px 23px}
 
   /* 导览小人 */
   body.flying .km-mk,body.flying .day-mk,body.flying .poi-mk{display:none!important}
@@ -231,10 +247,10 @@
     #fly{bottom:auto;top:12px;right:10px}
     #fly .btn-sec{display:none}
     .btn-fly{font-size:12px;padding:9px 13px}
-    #viewctl{top:66px;right:10px;gap:5px}
-    #viewctl button{width:40px;height:34px;font-size:10px}
-    #viewctl .hint{display:none}
-    #compass{top:14px;left:12px;right:auto;width:38px;height:38px}
+    #pad{top:60px;right:8px;width:92px;height:92px;opacity:.3}
+    #pad .arr{width:28px;height:28px}
+    #pad .arr svg{width:15px;height:15px}
+    #pad .needle{width:24px;height:24px;margin:-12px 0 0 -12px}
     #hud{top:58px;left:10px;right:70px;font-size:11px;padding:6px 10px}
     #hud .bar{width:64px}
     #photoCard{left:8px;right:8px;top:64px;bottom:auto;width:auto}
@@ -263,7 +279,10 @@
     </div>
     <div class="toolbar">
       <div class="chips" id="chips"></div>
-      <div class="search"><input id="q" placeholder="搜线路名：他念他翁、贡嘎、博格达…"></div>
+      <div class="filters2">
+        <select id="prov" aria-label="按省份筛选"></select>
+        <div class="search"><input id="q" placeholder="搜线路名：他念他翁、贡嘎、博格达…"></div>
+      </div>
     </div>
     <div class="libhead"><span id="libCount"></span><span>里程从长到短</span></div>
     <div class="grid" id="grid"></div>
@@ -291,27 +310,19 @@
     <div class="scroll" id="rScroll"></div>
   </aside>
 
-  <div id="compass">
-    <svg viewBox="0 0 46 46">
-      <g class="needle">
-        <polygon points="23,6 27,23 23,19.5 19,23" fill="#ff5a4f"/>
-        <polygon points="23,40 27,23 23,26.5 19,23" fill="#dbe4ec"/>
-      </g>
-      <text x="23" y="13" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">N</text>
-    </svg>
-  </div>
-
-  <div id="viewctl">
-    <div class="row">
-      <button id="pitchUp" title="抬头（更平视）"><b>▲</b>俯仰</button>
-      <button id="pitchDown" title="低头（更俯瞰）"><b>▼</b>俯仰</button>
+  <div id="pad" aria-label="调整视角">
+    <div class="ring" id="padRing">
+      <div class="needle" id="padNeedle">
+        <svg viewBox="0 0 46 46">
+          <polygon points="23,5 27.5,23 23,19.5 18.5,23" fill="#ff5a4f"/>
+          <polygon points="23,41 27.5,23 23,26.5 18.5,23" fill="#dbe4ec"/>
+        </svg>
+      </div>
+      <button class="arr up" data-act="up" aria-label="抬头"><svg viewBox="0 0 18 18"><path d="M3.5 11.2 L9 5.6 L14.5 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="arr down" data-act="down" aria-label="低头"><svg viewBox="0 0 18 18"><path d="M3.5 11.2 L9 5.6 L14.5 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="arr left" data-act="left" aria-label="向左转"><svg viewBox="0 0 18 18"><path d="M3.5 11.2 L9 5.6 L14.5 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="arr right" data-act="right" aria-label="向右转"><svg viewBox="0 0 18 18"><path d="M3.5 11.2 L9 5.6 L14.5 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="row">
-      <button id="rotL" title="向左旋转"><b>↺</b>左转</button>
-      <button id="rotR" title="向右旋转"><b>↻</b>右转</button>
-    </div>
-    <div class="hint" id="vHint">俯仰 55° · 朝向 0°</div>
-    <div class="hint" style="text-align:left;line-height:1.5">双指捏 = 缩放<br>双指扭 = 旋转<br>双指上下 = 俯仰<br>右键拖 = 旋转/俯仰</div>
   </div>
 
   <div id="hud">
@@ -407,6 +418,14 @@ function sparkSvg(spark, w, h){
   </svg>`;
 }
 
+const LEVEL_NAME = ['轻松','入门','进阶','强线','硬核'];
+function dotHtml(level){
+  if(!level) return '';
+  let out = '<span class="dots" title="难度：'+LEVEL_NAME[level-1]+'">';
+  for(let i=1;i<=5;i++) out += `<b class="${i<=level?'on':''}">●</b>`;
+  return out + '</span>';
+}
+
 const FILTERS = [
   {id:'all',  label:'全部',        fn:c=>true},
   {id:'guide',label:'有路书',      fn:c=>!!GUIDES[c.file.replace('.json','')]},
@@ -438,6 +457,14 @@ function renderHome(){
     chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===el));
     drawGrid();
   }));
+  // 省份下拉（按条数排序）
+  const cnt = {};
+  S.cat.forEach(c=>{ if(c.prov) cnt[c.prov] = (cnt[c.prov]||0)+1; });
+  const provs = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const sel = document.getElementById('prov');
+  sel.innerHTML = `<option value="">全部省份（${S.cat.length}）</option>` + provs.map(p=>`<option value="${p}">${p}（${cnt[p]}）</option>`).join('');
+  sel.onchange = ()=>{ S.prov = sel.value; drawGrid(); };
+  S.prov = '';
   S.filter = 'all';
   drawGrid();
   document.getElementById('q').addEventListener('input', e=>{ S.q = e.target.value.trim(); drawGrid(); });
@@ -448,6 +475,7 @@ function drawGrid(){
   const f = (FILTERS.find(x=>x.id===S.filter)||FILTERS[0]).fn;
   const list = S.cat.filter(c=>{
     if(!f(c)) return false;
+    if(S.prov && c.prov !== S.prov) return false;
     if(!q) return true;
     return (c.name+' '+(c.nameEn||'')+' '+c.slug).toLowerCase().includes(q);
   });
@@ -462,7 +490,7 @@ function drawGrid(){
         ${hasGuide?'<div class="tag">路书</div>':''}
       </div>
       <h3>${c.name}</h3>
-      <div class="meta">${fmt((c.dist||0)/1000)} km<i>·</i>爬升 ${c.gain||0} m<i>·</i>最高 ${c.eleMax||'—'} m</div>
+      <div class="meta"><span>${c.prov?c.prov+'<i>·</i>':''}${fmt((c.dist||0)/1000)} km<i>·</i>爬升 ${c.gain||0} m</span>${dotHtml(c.level)}</div>
     </div>`;
   }).join('');
   document.querySelectorAll('#grid .card').forEach(el=>el.addEventListener('click',()=>openRoute(el.dataset.file)));
@@ -535,7 +563,7 @@ function initMap(){
     S.map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},
       paint:{'line-color':'#ffb02e','line-width':['interpolate',['linear'],['zoom'],10,2.4,14,5],'line-opacity':1}});
     S.map.on('tick', ()=>{
-      document.querySelector('#compass .needle').style.transform = `rotate(${-S.map.getBearing()}deg)`;
+      const nd = document.getElementById('padNeedle'); if(nd) nd.style.transform = `rotate(${-S.map.getBearing()}deg)`;
       updViewHint();
     });
     S.map.on('zoom', declutter);
@@ -547,7 +575,7 @@ function initMap(){
 
 function updViewHint(){
   const p = Math.round(S.map.getPitch()), b = ((Math.round(S.map.getBearing())%360)+360)%360;
-  const h = document.getElementById('vHint'); if(h) h.textContent = `俯仰 ${p}° · 朝向 ${b}°`;
+  // 视角数值不再显示在界面上
 }
 
 function declutter(){
@@ -697,6 +725,8 @@ function renderPanel(gj, guide){
       <div class="stat"><b>${p.eleMax}</b><span>最高 m</span></div>
       <div class="stat"><b>${p.eleMin}</b><span>最低 m</span></div>
     </div>`;
+  const lv = (S.cat.find(c=>c.file===S.file)||{}).level;
+  if(lv) h += `<div class="lvrow">难度 ${dotHtml(lv)}<span>${LEVEL_NAME[lv-1]}</span></div>`;
   h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载 GPX（两步路 / Garmin / 手表可导入）</button></div>`;
   if(guide) h += `<div class="card2"><h3>怎么到起点</h3><p>${guide.transport}</p></div>`;
   if(S.days.length){
@@ -711,9 +741,7 @@ function renderPanel(gj, guide){
   if(S.file && S.file.startsWith('taniantaweng')) h += `<div class="card2 warn"><h3>2026 年 6 月起已经管控</h3>
       <p>芒康县从 2026 年 6 月 21 日起把他念他翁高海拔无人区划成非开放区域，禁止经营性进山和带路。这里只做资料记录，不是叫你去。</p></div>`;
   h += `<div class="legal" style="margin-top:4px"><a href="#/p/terms">用户条款</a><a href="#/p/privacy">隐私政策</a><a href="#/p/disclaimer">免责声明</a><a href="#/p/help">使用说明</a><a href="#/p/about">关于</a></div>`;
-  h += `<div class="card2"><h3>照片说明</h3>
-      <p>照片取自昌都市旅游发展局等公开文章，版权是原作者的。侵权请联系 <a href="mailto:397791043@qq.com">397791043@qq.com</a>，收到就删。</p>
-      <p style="margin-top:6px">轨迹来自两步路用户公开的 GPX，地形是 AWS Terrain Tiles，影像是 Esri World Imagery。</p></div>`;
+  h += `<div class="foot">照片来自公开文章，版权归原作者。有异议请联系 <a href="mailto:397791043@qq.com">397791043@qq.com</a>，收到就删。</div>`;
   el.innerHTML = h;
 
   const bg = document.getElementById('btnGpx'); if(bg) bg.onclick = dowloadGpx;
@@ -1003,10 +1031,36 @@ function rotateBy(d){
   S.map.easeTo({bearing: cur + d, duration:320});
   if(S.flying) stopFly();
 }
-document.getElementById('pitchUp').onclick = ()=>changePitch(10);
-document.getElementById('pitchDown').onclick = ()=>changePitch(-10);
-document.getElementById('rotL').onclick = ()=>rotateBy(-30);
-document.getElementById('rotR').onclick = ()=>rotateBy(30);
+document.querySelectorAll('#pad .arr').forEach(btn=>{
+  btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    const a = btn.dataset.act;
+    if(a==='up') changePitch(10);
+    else if(a==='down') changePitch(-10);
+    else if(a==='left') rotateBy(-30);
+    else if(a==='right') rotateBy(30);
+  });
+});
+// 鼠标/手指在圆盘空白处拖动：左右 = 旋转，上下 = 俯仰；不用记双指手势
+(function(){
+  const pad = document.getElementById('pad'), ring = document.getElementById('padRing');
+  let drag = null;
+  ring.addEventListener('pointerdown', e=>{
+    if(e.target.closest('.arr')) return;
+    drag = {x:e.clientX, y:e.clientY, pitch:S.map.getPitch(), bearing:S.map.getBearing()};
+    pad.classList.add('dragging');
+    try{ ring.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  ring.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    if(S.flying) stopFly();
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    S.map.jumpTo({pitch: Math.max(0, Math.min(80, drag.pitch - dy*0.35)), bearing: drag.bearing + dx*0.45});
+  });
+  const end = ()=>{ drag = null; pad.classList.remove('dragging'); };
+  ring.addEventListener('pointerup', end);
+  ring.addEventListener('pointercancel', end);
+})();
 document.getElementById('btnTop').onclick = ()=>S.map.easeTo({pitch:0,bearing:0,duration:800});
 document.getElementById('btnNorth').onclick = ()=>S.map.easeTo({bearing:0,duration:500});
 window.addEventListener('keydown', e=>{
