@@ -446,7 +446,7 @@ function normGuide(g){
     region: g.rg ? g.rg + ' · 中国' : '',
     seasons: g.se ? [['最佳季节', g.se]] : [],
     facts: [['起点与终点',g.st],['耗时',g.du],['难度',g.df],['路面',g.sf],['补给',g.sp],['进山手续',g.pm]].filter(x=>x[1]),
-    segments: g.sg||[], de: g.de||0, risk:g.risk||'', note:g.note||''
+    segments: g.sg||[], iters: g.iters||null, de: g.de||0, risk:g.risk||'', note:g.note||''
   };
 }
 function gOf(file){
@@ -882,8 +882,11 @@ function renderPanel(gj, guide){
   }
   if(guide && guide.risk) h += `<div class="card2"><h3>风险与合规</h3><p style="white-space:pre-line">${guide.risk}</p></div>`;
   if(S.days.length>1){
-    h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3><div id="days"></div>` +
-      `<p class="note">${guide && guide.auto ? '线路页只给了总天数，这里按「距离+爬升」切成几天，日终点尽量放在低处；住宿只认轨迹旁 2.5 km 内的营地标记，没有就写「未标营地」。只能当个大概，不是官方行程。' : '点一天，地图飞到那天的营地'}</p></div>`;
+    const iters = guide && guide.iters ? `<div class="segs">` +
+        guide.iters.map(x=>`<div class="seg"><div class="h">${x[0]}</div><p>${x[1]}</p></div>`).join('') +
+        `</div><p class="note">上面是线路页的逐日原文；下面是按轨迹里程切出来的位置，点一天地图飞过去。</p>` : '';
+    h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3>` + iters + `<div id="days"></div>` +
+      (iters ? '' : `<p class="note">${guide && guide.auto ? '线路页只给了总天数，这里按「距离+爬升」切成几天，日终点尽量放在低处；住宿只认轨迹旁 2.5 km 内的营地标记，没有就写「未标营地」。只能当个大概，不是官方行程。' : '点一天，地图飞到那天的营地'}</p>`) + `</div>`;
   }
   if(guide && guide.segments && guide.segments.length){
     h += `<div class="card2"><h3>分段 · ${guide.segments.length} 段</h3><div class="segs">` +

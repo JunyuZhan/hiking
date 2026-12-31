@@ -93,6 +93,46 @@ def days_from(du):
     return None
 
 
+
+RNG = re.compile(r'\d+(?:\.\d+)?\s*[—–\-~]\s*\d+(?:\.\d+)?\s*(?:公里|km)', re.I)
+ONE = re.compile(r'约?\s*\d+(?:\.\d+)?\s*(?:公里|km)', re.I)
+DAY = re.compile(r'^\s*(D\s*\d+|第[一二三四五六七八九十\d]+天)')
+
+
+def tidy_sg(items):
+    """把误抓进「分段」的其它列表挑出来：
+       - 逐日行程（D1…/第1天…）→ iters
+       - 真的分段：里程是「a—b 公里」区间，或「约 x 公里」且不是用「天/小时」写的
+       - 其它（看点列表、景区清单、管控公告、速览残留）→ 丢掉"""
+    segs, iters = [], []
+    for it in items:
+        title, meta, body = (list(it) + ['', '', ''])[:3] if isinstance(it, list) else ('', '', str(it))
+        if not (title or body):
+            continue
+        if not title and DAY.match(body):
+            t = body.strip()
+            head = t.split('：', 1)[0][:26] if '：' in t[:40] else t[:22]
+            rest = t[len(head):].lstrip('：: ') or t
+            iters.append([head, rest])
+            continue
+        if RNG.search(meta or '') or (ONE.search(meta or '') and not re.search(r'天|小时', meta or '')):
+            segs.append([title, meta, body])
+    return segs, iters
+
+
+def tidy_guide(g):
+    for d in [g] + g.get('variants', []):
+        if not d.get('sg'):
+            continue
+        segs, iters = tidy_sg(d['sg'])
+        if segs:
+            d['sg'] = segs[:12]
+        else:
+            d.pop('sg', None)
+        if iters:
+            d['iters'] = iters[:16]
+
+
 def parse(path):
     soup = BeautifulSoup(open(path, encoding='utf-8').read(), 'lxml')
     art = soup.select_one('div.prose')
@@ -177,6 +217,7 @@ def parse(path):
     d = days_from(out.get('du', ''))
     if d:
         out['de'] = d
+    tidy_guide(out)
     return out
 
 
@@ -214,7 +255,7 @@ if __name__ == '__main__':
     for v in res.values():
         if 'variants' in v:
             nv += len(v['variants'])
-        for f in ('i', 'se', 'tr', 'du', 'df', 'sf', 'sp', 'pm', 'sg', 'de', 'risk', 'st', 'note'):
+        for f in ('i', 'se', 'tr', 'du', 'df', 'sf', 'sp', 'pm', 'sg', 'iters', 'de', 'risk', 'st', 'note'):
             if v.get(f):
                 c[f] += 1
     print('pages', len(res), 'bad', len(bad), bad[:10], 'variants', nv)
