@@ -29,27 +29,41 @@
 
   /* ---------- 首页（线路库） ---------- */
   #home{position:absolute;top:var(--top);left:0;right:0;bottom:0;overflow-y:auto;display:none}
-  #home .wrap{max-width:1180px;margin:0 auto;padding:46px 22px 70px}
-  .hero .k{font-size:12px;letter-spacing:.3em;color:var(--accent)}
-  .hero h1{font-size:44px;margin:10px 0 12px;letter-spacing:.06em;font-weight:750}
-  .hero p{font-size:15px;line-height:1.85;color:#b9c4d0;max-width:720px;margin:0}
-  .hero .nums{display:flex;gap:26px;margin:24px 0 6px;flex-wrap:wrap}
-  .hero .nums div b{font-size:26px;font-weight:700}
-  .hero .nums div span{display:block;font-size:11px;color:var(--dim);letter-spacing:.08em}
-  .search{margin:26px 0 18px;position:relative}
-  .search input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
-    color:#fff;font-size:14px;padding:13px 16px;outline:none;font-family:inherit}
+  #home .wrap{max-width:1200px;margin:0 auto;padding:52px 24px 80px}
+  .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:56px;align-items:end;padding-bottom:34px;border-bottom:1px solid var(--line)}
+  .hero .k{font-size:11px;letter-spacing:.24em;color:var(--dim)}
+  .hero h1{font-size:46px;line-height:1.16;margin:16px 0 18px;font-weight:700;letter-spacing:.01em}
+  .hero p{font-size:15px;line-height:1.95;color:#a9b7c6;max-width:600px;margin:0}
+  .hero .nums{display:flex;gap:36px;margin-top:28px}
+  .hero .nums b{display:block;font-size:27px;font-weight:600;font-variant-numeric:tabular-nums}
+  .hero .nums span{font-size:11.5px;color:var(--dim);letter-spacing:.06em}
+  .pick{cursor:pointer;min-width:0}
+  .pick .lab{font-size:11px;letter-spacing:.2em;color:var(--accent);margin-bottom:10px}
+  .pick .im{aspect-ratio:16/8;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#18212b}
+  .pick img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+  .pick:hover img{transform:scale(1.03)}
+  .pick .t{font-size:19px;font-weight:600;margin:13px 0 5px}
+  .pick .m{font-size:12px;color:#8fa0b0;font-variant-numeric:tabular-nums}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:30px 0 20px;flex-wrap:wrap}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12.5px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:#a9b7c6;cursor:pointer;font-family:inherit}
+  .chip:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+  .chip.on{background:#e9eef3;color:#0d1117;border-color:#e9eef3;font-weight:600}
+  .search input{width:250px;background:none;border:1px solid var(--line);border-radius:999px;color:#fff;font-size:13px;padding:9px 15px;outline:none;font-family:inherit}
+  .search input::placeholder{color:#66798c}
   .search input:focus{border-color:var(--accent)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-  .card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px 15px 12px;cursor:pointer;transition:.16s}
-  .card:hover{background:rgba(255,255,255,.08);border-color:rgba(255,176,46,.55);transform:translateY(-2px)}
-  .card h3{margin:0;font-size:16.5px;font-weight:650;letter-spacing:.02em;display:flex;align-items:center;gap:6px}
-  .card .en{font-size:10.5px;color:var(--dim);margin-top:3px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card svg{width:100%;height:44px;display:block;margin:8px 0 6px;opacity:.9}
-  .card .meta{display:flex;gap:12px;font-size:11.5px;color:#c6d0da;flex-wrap:wrap}
-  .card .meta b{color:#fff;font-weight:600}
-  .card .tag{font-size:10px;background:rgba(255,176,46,.16);color:var(--accent);padding:2px 6px;border-radius:5px;margin-left:auto}
-  .empty{color:var(--dim);font-size:13px;padding:30px 0}
+  .libhead{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim);margin:0 0 14px;letter-spacing:.04em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(296px,1fr));gap:30px 22px}
+  .card{cursor:pointer;min-width:0}
+  .card .thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#17202a;border:1px solid rgba(255,255,255,.08)}
+  .card .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s}
+  .card:hover .thumb img{transform:scale(1.04)}
+  .card .thumb .spark{position:absolute;left:0;right:0;bottom:0;height:38px;display:block;width:100%}
+  .card .tag{position:absolute;top:10px;left:10px;font-size:10.5px;letter-spacing:.08em;background:rgba(10,14,20,.78);color:var(--accent);padding:3px 8px;border-radius:5px;border:1px solid rgba(255,176,46,.4)}
+  .card h3{margin:12px 0 5px;font-size:16.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .meta{font-size:12px;color:#8496a8;font-variant-numeric:tabular-nums}
+  .card .meta i{font-style:normal;color:#3f4e5d;margin:0 6px}
+  .empty{color:var(--dim);font-size:13px;padding:40px 0}
 
   /* ---------- 线路视图 ---------- */
   #route{position:fixed;top:var(--top);left:0;right:0;bottom:0;display:none}
@@ -191,24 +205,40 @@
 
   @media(max-width:820px){
     #topbar .logo span{display:none}
-    #home .wrap{padding:28px 16px 60px}
-    .hero h1{font-size:32px}
-    #panel{left:8px;right:8px;top:auto;width:auto;bottom:8px;max-height:52vh;transition:max-height .25s}
-    #panel.collapsed{max-height:64px}
+    #home .wrap{padding:26px 16px 60px}
+    .hero{grid-template-columns:1fr;gap:26px;padding-bottom:24px}
+    .hero h1{font-size:31px;margin:12px 0 14px}
+    .hero p{font-size:14px;line-height:1.85}
+    .hero .nums{gap:26px;margin-top:20px}
+    .hero .nums b{font-size:22px}
+    .pick{max-width:440px}
+    .toolbar{margin:22px 0 14px}
+    .search{width:100%}
+    .search input{width:100%}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px 14px}
+    .card h3{font-size:15px}
+    /* 底部抽屉：默认收起，只露标题，不挡地图 */
+    #panel{left:8px;right:8px;top:auto;width:auto;bottom:8px;max-height:58vh;transition:max-height .25s}
+    #panel.collapsed{max-height:62px}
     #panel.collapsed .scroll{display:none}
-    #panel.collapsed .head{padding-bottom:6px}
+    #panel.collapsed .head{padding-bottom:4px}
+    #panel.collapsed .head .back{display:none}
+    #panel.collapsed #rSub{display:none}
+    #panel.collapsed h1{font-size:17px;margin-top:6px}
     #panel .head{padding:11px 14px 9px;position:relative}
-    #panel .toggle{display:block;position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:8px;
-      border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:14px}
-    #fly{bottom:auto;top:14px;right:10px}
+    #panel .toggle{display:block;position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:9px;
+      border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-size:15px}
+    #fly{bottom:auto;top:12px;right:10px}
     #fly .btn-sec{display:none}
     .btn-fly{font-size:12px;padding:9px 13px}
-    #viewctl{top:70px;right:10px}
-    #viewctl button{width:38px;height:34px;font-size:10px}
-    #compass{top:12px;right:64px;width:40px;height:40px}
-    #hud{top:56px;right:56px;left:10px;font-size:11px}
-    #photoCard{left:8px;right:8px;width:auto;bottom:74px}
-    #photoCard img{height:136px}
+    #viewctl{top:66px;right:10px;gap:5px}
+    #viewctl button{width:40px;height:34px;font-size:10px}
+    #viewctl .hint{display:none}
+    #compass{top:14px;left:12px;right:auto;width:38px;height:38px}
+    #hud{top:58px;left:10px;right:70px;font-size:11px;padding:6px 10px}
+    #hud .bar{width:64px}
+    #photoCard{left:8px;right:8px;top:64px;bottom:auto;width:auto}
+    #photoCard img{height:132px}
   }
 </style>
 </head>
@@ -223,14 +253,21 @@
 <section id="home">
   <div class="wrap">
     <div class="hero">
-      <div class="k">CHINA HIKING · 3D ROUTE LIBRARY</div>
-      <h1>把每条徒步线，讲得像站在它上面一样清楚</h1>
-      <p>3D 地形 + 卫星影像，看清从哪个村子进山、往哪个方向走、翻哪几道垭口、每天住在哪里、多少公里。点开关键点直接看实景照片。</p>
-      <div class="nums" id="homeNums"></div>
+      <div>
+        <div class="k">山径 · 中国徒步线路的 3D 路书</div>
+        <h1>出发前，先把整条路看一遍。</h1>
+        <p>这里的每条线都能在真实地形上转着看：从哪个村子进山，朝哪边走，翻哪几道垭口，每天走多少公里、晚上睡在哪个营地。看中了，导出 GPX 带去两步路；不想走，看完关掉也行。</p>
+        <div class="nums" id="homeNums"></div>
+      </div>
+      <div class="pick" id="pick"></div>
     </div>
-    <div class="search"><input id="q" placeholder="搜索线路名，如：他念他翁 / 贡嘎 / 博格达 / 乌孙 …"></div>
+    <div class="toolbar">
+      <div class="chips" id="chips"></div>
+      <div class="search"><input id="q" placeholder="搜线路名：他念他翁、贡嘎、博格达…"></div>
+    </div>
+    <div class="libhead"><span id="libCount"></span><span>里程从长到短</span></div>
     <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" style="display:none">没有匹配的线路</div>
+    <div class="empty" id="empty" style="display:none">没找到这条线，换个名字试试。</div>
     <div class="legal">
       <a href="#/p/terms">用户条款</a><a href="#/p/privacy">隐私政策</a><a href="#/p/disclaimer">免责声明</a>
       <a href="#/p/help">使用说明</a><a href="#/p/about">关于山径</a><a href="mailto:397791043@qq.com">联系：397791043@qq.com</a>
@@ -320,9 +357,9 @@ const TYPE_META = {
 const GUIDES = {
   'taniantaweng-2026': {
     region:'西藏 · 昌都 · 芒康县 → 左贡县',
-    intro:'他念他翁山在<b>西藏东南部</b>，属横断山脉，主峰<b>达美拥（大米勇）雪山 6324m</b>。看海线从<b>芒康县盐井一侧的拉岗村</b>进山，翻 3 道近 5000m 垭口，穿过乌格曲隆错、错呷婆等海子，从<b>巴藏村</b>方向出山。轻装可走（有马帮）。',
-    transport:'香格里拉 → 德钦 → 盐井（班车 6–7h）→ 拉岗村（包车约 100 元/人）。或飞<b>昌都邦达机场</b> → 左贡 → 沙多村（267km）。',
-    seasons:[['6 月','杜鹃花期，雪线未退'],['7–8 月','花海最盛，午后雷阵雨'],['9–10 月','秋色 + 天气稳，最佳'],['11–5 月','大雪封山，不可进山']],
+    intro:'他念他翁在昌都，芒康和左贡之间，主峰大米勇 6324 米。看海线从盐井这边的拉岗村上，翻三道 4900 米上下的垭口，经过乌格曲隆错、错呷婆这些海子，从巴藏方向出去。47.7 公里，轻装五六天走完，马帮能跟。',
+    transport:'香格里拉坐班车到德钦，再转盐井，六七个小时；从盐井包车到拉岗，一个人一百块左右。或者飞昌都邦达机场，从左贡进来，经沙多到拉岗，二百六十多公里。',
+    seasons:[['6 月','杜鹃开，雪线没退'],['7–8 月','花最多，下午常下雨'],['9–10 月','秋色，天最稳，推荐'],['11–5 月','封山，别去']],
     passes:[{d:2,f:0.5,name:'龚拉垭口'},{d:4,f:0.55,name:'南加拉古垭口'},{d:5,f:0.5,name:'真拉垭口'},{d:6,f:0.42,name:'耍拉垭口'}],
     days:[
       {from:'拉岗村 3437m', to:'加曲隆营地 4400m', km:6.9, stay:'加曲隆营地'},
@@ -335,9 +372,9 @@ const GUIDES = {
   },
   'taniantaweng': {
     region:'西藏 · 昌都 · 芒康县 → 左贡县',
-    intro:'他念他翁<b>盐曲线</b>（盐井—曲登乡方向），横穿整条山脉：96km，翻越 8 个 5000m 级垭口，看尽他念他翁 30+ 海子。重装强线，不适合新手。',
-    transport:'香格里拉 → 德钦 → 盐井 → 拉岗村；出山从曲登乡方向包车回左贡或盐井。',
-    seasons:[['6 月','杜鹃花期，垭口残雪'],['7–8 月','花海，雷雨多'],['9–10 月','秋色，全年最稳'],['11–5 月','封山']],
+    intro:'盐曲线从盐井横穿到曲登，96 公里，八个五千米上下的垭口，是这片山里最硬的一条。重装，走之前掂量一下自己。',
+    transport:'进山和看海线一样：香格里拉、德钦、盐井，再到拉岗。出山从曲登乡包车，回左贡或者盐井。',
+    seasons:[['6 月','杜鹃开，垭口有残雪'],['7–8 月','花海，雷雨多'],['9–10 月','秋色，全年最稳'],['11–5 月','封山']],
     passes:[{d:2,f:0.5,name:'龚拉垭口'},{d:4,f:0.35,name:'耍拉垭口'},{d:6,f:0.45,name:'木多改垭口'},{d:7,f:0.45,name:'错两腊灯垭口'},{d:8,f:0.5,name:'5100 垭口'}],
     days:[
       {from:'拉岗村 3437m', to:'一字泵草甸 4400m', km:8.5, stay:'一字泵营地'},
@@ -358,48 +395,77 @@ const S = {cat:[], route:null, pois:[], markers:[], map:null, flat:[], cum:[], t
 
 /* ================= 首页 ================= */
 function fmt(n){ return n==null? '—' : (Math.round(n*10)/10) }
+function coverUrl(file){ return 'data/covers/' + file.replace('.json','') + '.jpg'; }
 
 function sparkSvg(spark, w, h){
   if(!spark || spark.length<2) return '';
   const max = 40;
-  const pts = spark.map((v,i)=>`${(i/(spark.length-1)*w).toFixed(1)},${(h - v/max*h).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffb02e" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const pts = spark.map((v,i)=>`${(i/(spark.length-1)*w).toFixed(1)},${(h - v/max*(h-5) - 2).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polygon points="0,${h} ${pts} ${w},${h}" fill="rgba(8,11,15,.62)"/>
+    <polyline points="${pts}" fill="none" stroke="#ffb02e" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </svg>`;
 }
+
+const FILTERS = [
+  {id:'all',  label:'全部',        fn:c=>true},
+  {id:'guide',label:'有路书',      fn:c=>!!GUIDES[c.file.replace('.json','')]},
+  {id:'short',label:'50 公里内',   fn:c=>(c.dist||0) <= 50000},
+  {id:'mid',  label:'50–100 公里', fn:c=>(c.dist||0) > 50000 && (c.dist||0) < 100000},
+  {id:'long', label:'100 公里以上',fn:c=>(c.dist||0) >= 100000}
+];
 
 function renderHome(){
   const totalKm = S.cat.reduce((a,c)=>a+(c.dist||0),0)/1000;
+  const nGuide = S.cat.filter(c=>GUIDES[c.file.replace('.json','')]).length;
   document.getElementById('homeNums').innerHTML = `
     <div><b>${S.cat.length}</b><span>条线路</span></div>
-    <div><b>${Math.round(totalKm).toLocaleString()}</b><span>公里总长</span></div>
-    <div><b>${S.cat.filter(c=>GUIDES[c.file.replace('.json','')]).length}</b><span>条有详细攻略</span></div>`;
-  drawGrid('');
-  document.getElementById('q').addEventListener('input', e=>drawGrid(e.target.value.trim()));
+    <div><b>${Math.round(totalKm).toLocaleString()}</b><span>公里总和</span></div>
+    <div><b>${nGuide}</b><span>条有完整路书</span></div>`;
+  // 首推：他念他翁看海线
+  const pick = S.cat.find(c=>c.file==='taniantaweng-2026.json') || S.cat[0];
+  const pEl = document.getElementById('pick');
+  pEl.innerHTML = `<div class="lab">先看这条</div>
+    <div class="im"><img src="${coverUrl(pick.file)}" alt=""></div>
+    <div class="t">他念他翁 · 看海线</div>
+    <div class="m">47.7 公里 · 6 天 5 晚 · 5 个营地 · 3 道垭口</div>`;
+  pEl.onclick = ()=>openRoute(pick.file);
+  // 筛选
+  const chips = document.getElementById('chips');
+  chips.innerHTML = FILTERS.map((f,i)=>`<button class="chip${i===0?' on':''}" data-f="${f.id}">${f.label}</button>`).join('');
+  chips.querySelectorAll('.chip').forEach(el=>el.addEventListener('click',()=>{
+    S.filter = el.dataset.f;
+    chips.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===el));
+    drawGrid();
+  }));
+  S.filter = 'all';
+  drawGrid();
+  document.getElementById('q').addEventListener('input', e=>{ S.q = e.target.value.trim(); drawGrid(); });
 }
 
-function drawGrid(q){
+function drawGrid(){
+  const q = (S.q||'').toLowerCase();
+  const f = (FILTERS.find(x=>x.id===S.filter)||FILTERS[0]).fn;
   const list = S.cat.filter(c=>{
+    if(!f(c)) return false;
     if(!q) return true;
-    const t = (c.name+' '+(c.nameEn||'')+' '+c.slug).toLowerCase();
-    return t.includes(q.toLowerCase());
+    return (c.name+' '+(c.nameEn||'')+' '+c.slug).toLowerCase().includes(q);
   });
-  const grid = document.getElementById('grid');
+  document.getElementById('libCount').textContent = `共 ${list.length} 条`;
   document.getElementById('empty').style.display = list.length? 'none':'block';
-  grid.innerHTML = list.map(c=>{
-    const key = c.file.replace('.json','');
-    const hasGuide = !!GUIDES[key];
+  document.getElementById('grid').innerHTML = list.map(c=>{
+    const hasGuide = !!GUIDES[c.file.replace('.json','')];
     return `<div class="card" data-file="${c.file}">
-      <h3>${c.name} ${hasGuide?'<span class="tag">攻略</span>':''}</h3>
-      <div class="en">${c.nameEn||c.slug||''}</div>
-      ${sparkSvg(c.spark, 240, 44)}
-      <div class="meta">
-        <span><b>${fmt((c.dist||0)/1000)}</b> km</span>
-        <span>爬升 <b>+${c.gain||0}</b> m</span>
-        <span>最高 <b>${c.eleMax||'—'}</b> m</span>
-        ${c.poi?`<span>${c.poi} 个点</span>`:''}
+      <div class="thumb">
+        <img loading="lazy" src="${coverUrl(c.file)}" alt="${c.name}">
+        ${sparkSvg(c.spark, 320, 38)}
+        ${hasGuide?'<div class="tag">路书</div>':''}
       </div>
+      <h3>${c.name}</h3>
+      <div class="meta">${fmt((c.dist||0)/1000)} km<i>·</i>爬升 ${c.gain||0} m<i>·</i>最高 ${c.eleMax||'—'} m</div>
     </div>`;
   }).join('');
-  grid.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>openRoute(el.dataset.file)));
+  document.querySelectorAll('#grid .card').forEach(el=>el.addEventListener('click',()=>openRoute(el.dataset.file)));
 }
 
 /* ================= 视图切换 ================= */
@@ -489,6 +555,8 @@ function declutter(){
   document.querySelectorAll('.poi-mk[data-t="village"]').forEach(e=>e.style.display = z>=13.0 ? 'flex' : 'none');
   document.querySelectorAll('.poi-mk[data-t="peak"]').forEach(e=>e.style.display = z>=12.2 ? 'flex' : 'none');
   document.querySelectorAll('.km-mk').forEach(e=>e.style.display = z>=12.8 ? 'block' : 'none');
+  document.querySelectorAll('.day-mk').forEach(e=>e.style.display = z>=11.7 ? 'flex' : 'none');
+  document.querySelectorAll('.poi-mk:not(.start):not(.end) .n').forEach(e=>e.style.display = z>=11.9 ? 'block' : 'none');
 
 }
 
@@ -546,6 +614,10 @@ async function loadRouteData(file){
   }))});
   renderPanel(gj, guide);
   renderMarkers(gj);
+  if(window.innerWidth<=820){
+    document.getElementById('panel').classList.add('collapsed');
+    document.getElementById('btnToggle').textContent='▴';
+  }
   fit(gj);
 }
 
@@ -626,22 +698,22 @@ function renderPanel(gj, guide){
       <div class="stat"><b>${p.eleMin}</b><span>最低 m</span></div>
     </div>`;
   h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载 GPX（两步路 / Garmin / 手表可导入）</button></div>`;
-  if(guide) h += `<div class="card2"><h3>🧭 怎么到起点</h3><p>${guide.transport}</p></div>`;
+  if(guide) h += `<div class="card2"><h3>怎么到起点</h3><p>${guide.transport}</p></div>`;
   if(S.days.length){
-    h += `<div class="card2"><h3>📅 行程安排（${S.days.length} 天 ${S.days.length-1} 晚）</h3><div id="days"></div>
-      <p style="margin-top:6px;color:#8f9cab;font-size:11px">点任意一天 → 地图飞到当天终点营地</p></div>`;
+    h += `<div class="card2"><h3>行程 · ${S.days.length} 天 ${S.days.length-1} 晚</h3><div id="days"></div>
+      <p style="margin-top:6px;color:#8f9cab;font-size:11px">点一天，地图飞到那天的营地</p></div>`;
   }
-  h += `<div class="card2"><h3>⛰️ 海拔剖面（拖动查看）</h3>
+  h += `<div class="card2"><h3>海拔剖面</h3>
       <svg id="profile" viewBox="0 0 320 112" preserveAspectRatio="none"></svg>
       <div class="prof-tip"><span id="prof-l">—</span><span id="prof-r">—</span></div></div>`;
-  if(S.pois.length) h += `<div class="card2"><h3>📍 沿途关键点（${S.pois.length}）</h3><div class="poi-list" id="poiList"></div></div>`;
-  if(guide) h += `<div class="card2"><h3>🌦️ 季节</h3><div class="season">${guide.seasons.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div>`;
-  if(S.file && S.file.startsWith('taniantaweng')) h += `<div class="card2 warn"><h3>⚠️ 2026 年起已实施生态管控</h3>
-      <p>芒康县 2026-06-21 起将他念他翁高海拔无人区列为<b>非开放区域</b>，禁止组织进山与经营性向导。本页为线路资料记录。</p></div>`;
+  if(S.pois.length) h += `<div class="card2"><h3>沿途关键点 · ${S.pois.length} 个</h3><div class="poi-list" id="poiList"></div></div>`;
+  if(guide) h += `<div class="card2"><h3>什么时候去</h3><div class="season">${guide.seasons.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div>`;
+  if(S.file && S.file.startsWith('taniantaweng')) h += `<div class="card2 warn"><h3>2026 年 6 月起已经管控</h3>
+      <p>芒康县从 2026 年 6 月 21 日起把他念他翁高海拔无人区划成非开放区域，禁止经营性进山和带路。这里只做资料记录，不是叫你去。</p></div>`;
   h += `<div class="legal" style="margin-top:4px"><a href="#/p/terms">用户条款</a><a href="#/p/privacy">隐私政策</a><a href="#/p/disclaimer">免责声明</a><a href="#/p/help">使用说明</a><a href="#/p/about">关于</a></div>`;
-  h += `<div class="card2"><h3>📷 照片与联系方式</h3>
-      <p>图片来自昌都市旅游发展局公开文章（示意），版权归原作者。若侵权请联系 <a href="mailto:397791043@qq.com">397791043@qq.com</a> 删除。</p>
-      <p style="margin-top:6px">轨迹数据：两步路用户实测 · 地形：AWS Terrain Tiles · 影像：Esri World Imagery</p></div>`;
+  h += `<div class="card2"><h3>照片说明</h3>
+      <p>照片取自昌都市旅游发展局等公开文章，版权是原作者的。侵权请联系 <a href="mailto:397791043@qq.com">397791043@qq.com</a>，收到就删。</p>
+      <p style="margin-top:6px">轨迹来自两步路用户公开的 GPX，地形是 AWS Terrain Tiles，影像是 Esri World Imagery。</p></div>`;
   el.innerHTML = h;
 
   const bg = document.getElementById('btnGpx'); if(bg) bg.onclick = dowloadGpx;
@@ -791,108 +863,79 @@ function focusPoi(i){
 const MAIL = '397791043@qq.com';
 const PAGES = {
   terms: {t:'用户条款', body:`
-    <p>欢迎使用「山径 SHANJING」（以下称“本站”）。本站是一个<b>免费的徒步路线可视化资料站</b>：把公开的徒步轨迹、地形和实景照片整理成 3D 路书，帮助你在出发前看清一条线路长什么样。访问本站即表示你同意以下条款。</p>
-    <h2>一、服务性质</h2>
+    <p>「山径 SHANJING」是个免费看的徒步路书网站。我把公开的轨迹、地形和照片整理成能在 3D 里转着看的页面，帮你出发前心里有个数。打开这页就当你同意下面几条。</p>
+    <h2>这个站是什么</h2>
+    <p>只做信息展示。不卖线路，不组团，不带路，不接向导，也不代订车马住宿。看内容不用注册，不收钱。</p>
+    <h2>用的时候别干这些</h2>
     <ul>
-      <li>本站仅提供<b>信息展示与可视化</b>服务，不销售线路、不组织活动、不提供向导、领队、收客或代订服务。</li>
-      <li>本站内容免费浏览，无需注册账号，也不向你收取任何费用。</li>
+      <li>别拿站里的内容去组织或引导别人进入政府、保护区明令禁止、管控、封闭的地方。</li>
+      <li>转载、引用我整理的内容，请注明「山径 SHANJING」并带上原文链接，别换个名字拿去卖钱。</li>
+      <li>别批量抓取、镜像或者攻击这个站。</li>
     </ul>
-    <h2>二、使用规范</h2>
-    <ul>
-      <li>不得利用本站内容从事违反法律法规的活动，不得组织、引导他人进入<b>法律法规或当地政府明令禁止、管控、封闭的区域</b>。</li>
-      <li>转载、引用本站的整理内容，请注明来源“山径 SHANJING”并保留原文链接；不得将本站内容包装成付费产品转售。</li>
-      <li>不得对本站进行批量抓取、镜像、攻击或其他影响正常访问的行为。</li>
-    </ul>
-    <h2>三、内容更新</h2>
-    <p>线路、管控政策、交通、季节信息都可能随时间变化。本站会尽量更新，但<b>不对信息的时效性、完整性作保证</b>，请以当地政府、保护区、景区和交通部门的官方公告为准。</p>
-    <h2>四、责任限制</h2>
-    <p>户外活动有风险，因使用本站信息而产生的任何直接或间接损失，由使用者自行承担。详见 <a href="#/p/disclaimer">免责声明</a>。</p>
-    <h2>五、联系方式</h2>
-    <p>条款相关疑问、内容纠错、侵权投诉：<a href="mailto:${MAIL}">${MAIL}</a>。</p>`},
+    <h2>内容会过期</h2>
+    <p>线路、管控政策、交通和季节都在变。我会更新，但不保证每条都是最新的。以当地政府、保护区、景区和交通部门的公告为准。</p>
+    <h2>出了问题</h2>
+    <p>户外有风险。看这页的信息出了事，责任在你自己，详见<a href="#/p/disclaimer">免责声明</a>。</p>
+    <h2>找我</h2>
+    <p>条款有疑问、内容要纠错、发现侵权，都发 <a href="mailto:${MAIL}">${MAIL}</a>。</p>`},
   privacy: {t:'隐私政策', body:`
-    <p>本站是一个纯静态网站，<b>不做用户画像、不投放广告、不接入第三方统计脚本</b>。下面把话说清楚：我们拿到了什么，没拿什么。</p>
-    <h2>我们不收集</h2>
-    <ul>
-      <li>不设账号体系，不收集姓名、手机号、邮箱、身份证等个人信息。</li>
-      <li>不写 Cookie，不使用 localStorage 追踪你的浏览行为。</li>
-      <li>不记录你的位置，不申请定位权限。</li>
-    </ul>
-    <h2>访问产生的技术信息</h2>
-    <ul>
-      <li>本站托管在 Cloudflare Pages，服务器会为安全和运维记录常规访问日志（IP、时间、请求路径、浏览器标识），保留时长由 Cloudflare 的日志策略决定。</li>
-      <li>地图底图与地形瓦片分别由 Esri（World Imagery）和 Amazon Web Services（Terrain Tiles）提供。浏览地图时，你的浏览器会直接向这两家请求瓦片，因此它们会看到你的 IP 地址。这是任何在线地图都无法避免的，特此告知。</li>
-    </ul>
-    <h2>你的选择</h2>
-    <p>如果你不愿意让上述第三方看到 IP，请勿使用本站的地图功能。</p>
-    <h2>联系与投诉</h2>
-    <p>隐私相关问题请发邮件至 <a href="mailto:${MAIL}">${MAIL}</a>。</p>`},
+    <p>这是个纯静态站。没有账号，没有广告，没有统计脚本。下面说清楚它拿到了什么。</p>
+    <h2>不收集</h2>
+    <p>不要姓名、手机号、邮箱、身份证。不写 Cookie，不做本地追踪，不申请定位，也不记你看了哪条线。</p>
+    <h2>访问日志</h2>
+    <p>站托管在 Cloudflare Pages，服务器为了安全和运维会记常规日志：IP、时间、请求路径、浏览器标识。存多久由 Cloudflare 的日志策略决定。</p>
+    <p>地图瓦片来自 Esri（卫星影像）和 AWS（地形），你的浏览器会直接向它们要图，它们能看到你的 IP。在线地图都这样。</p>
+    <h2>不想被看到 IP</h2>
+    <p>那就别看地图。首页和文字页面不会请求瓦片。</p>
+    <h2>联系</h2>
+    <p>隐私问题发 <a href="mailto:${MAIL}">${MAIL}</a>。</p>`},
   disclaimer: {t:'免责声明', body:`
-    <p>徒步属于高风险户外活动。使用本站前请务必阅读并理解以下内容。</p>
-    <h2>一、数据来源与误差</h2>
-    <ul>
-      <li>轨迹来自两步路等平台的<b>用户公开分享</b>，海拔、里程由原始 GPX 计算得出，可能与实际有偏差（GPS 漂移、记录中断、地形模型精度等）。</li>
-      <li>海拔剖面来自 30–90m 分辨率的公开 DEM，<b>垭口、营地的海拔为近似值</b>，请勿按本站数字做精确导航。</li>
-      <li>本站列出的行程天数、营地、公里数为<b>参考方案</b>，并非唯一走法，也不代表适合你的体能和经验。</li>
-    </ul>
-    <h2>二、安全责任</h2>
-    <ul>
-      <li>出行前请自行核对天气、雪况、路况、水源、管控政策和当地向导/马帮信息，并按需携带卫星通讯、保暖与应急装备。</li>
-      <li>因参考本站信息导致的迷路、伤病、失联、财产损失等一切后果，<b>本站及作者不承担任何责任</b>。</li>
-    </ul>
-    <h2>三、管控与合法性</h2>
-    <p>部分线路所在区域已被列为<b>生态管控区、自然保护区或边境管理区</b>（例如他念他翁：芒康县 2026-06-21 起禁止经营性进山）。本站仅作为历史资料记录，<b>不鼓励、不组织</b>任何违反当地规定的进入行为。请务必以当地政府和保护区的最新公告为准。</p>
-    <h2>四、图片版权</h2>
-    <p>本站照片来自政府文旅部门、媒体或网络的公开文章，仅用于说明线路沿途景观，版权归原作者所有。页面已在图片卡与页脚标注来源；如你是权利人且不希望被使用，请联系 <a href="mailto:${MAIL}">${MAIL}</a>，<b>我们会在收到通知后第一时间删除</b>。</p>
-    <h2>五、地图与影像</h2>
-    <p>卫星影像 © Esri / Maxar / Earthstar Geographics；地形瓦片 © AWS Terrain Tiles；界线与地名不代表本站立场。</p>`},
+    <p>徒步是高风险的事。看这个站之前先读这几段。</p>
+    <h2>数字不准</h2>
+    <p>轨迹来自两步路等平台上用户公开的 GPX，海拔和里程是从文件里算出来的。GPS 会漂，记录会断，地形模型也有误差。海拔剖面用的是 30 到 90 米分辨率的公开 DEM，垭口和营地的海拔都是近似值，别拿它做精确导航。</p>
+    <p>行程里的天数、营地、公里数是参考，不是唯一走法，也不代表适合你的体能。</p>
+    <h2>自己的事自己负责</h2>
+    <p>出发前自己查天气、雪况、路况、水源、管控政策和马帮信息，按需要带卫星通讯、保暖和应急装备。照着这页的信息走，出了迷路、伤病、失联或者财物损失，我承担不了责任。</p>
+    <h2>管控区</h2>
+    <p>有些线路所在的地方已经是生态管控区、自然保护区或边境管理区。比如他念他翁，芒康县从 2026 年 6 月 21 日起禁止经营性进山。这页只做资料记录，不鼓励也不组织进入。以当地政府和保护区的最新公告为准。</p>
+    <h2>照片</h2>
+    <p>照片来自政府文旅部门、媒体或网络的公开文章，版权归原作者，页面上标了来源。你是权利人又不想被用，发邮件到 <a href="mailto:${MAIL}">${MAIL}</a>，我收到就删。</p>
+    <h2>地图和影像</h2>
+    <p>卫星影像 © Esri / Maxar / Earthstar Geographics，地形瓦片 © AWS Terrain Tiles。界线和地名不代表本站立场。</p>`},
   help: {t:'使用说明', body:`
-    <p>三步就能把一条线路看明白。</p>
-    <h2>一、看地图</h2>
+    <p>三步看懂一条线。</p>
+    <h2>转地图</h2>
     <ul>
-      <li><b>拖动</b>：单指（手机）或按住鼠标左键（电脑）平移。</li>
-      <li><b>缩放</b>：双指捏合 / 滚轮 / 双击。</li>
-      <li><b>旋转</b>：双指扭转；电脑上按住<b>右键</b>拖动（或 Ctrl + 左键拖动）左右转。</li>
-      <li><b>俯仰</b>：双指上下拖；电脑上右键上下拖（或 Ctrl + 左键上下拖）。右上角的 <b>▲▼ 俯仰 / ↺↻ 左转右转</b> 按钮是同一件事；键盘方向键也可以。</li>
-      <li><b>俯视 / 正北</b>：右下角两个按钮，一键回到俯视或摆正北向。</li>
+      <li>平移：手机单指拖，电脑按住左键拖。</li>
+      <li>缩放：双指捏合，或者滚轮、双击。</li>
+      <li>旋转：手机上双指扭；电脑按住右键拖（Ctrl + 左键也行）。</li>
+      <li>俯仰：手机上双指上下拖；电脑右键上下拖。</li>
+      <li>右边那排 ▲▼ 俯仰、↺↻ 左转右转是同一件事，键盘方向键也能调。右下角「俯视」「正北」一键摆正。</li>
     </ul>
-    <h2>二、读路书</h2>
+    <h2>看路书</h2>
+    <p>左侧面板从上到下：简介、里程和爬升、行程、海拔剖面、沿途关键点、季节。点行程里的某一天，地图飞到那天的营地；点关键点，弹照片和海拔。</p>
+    <p>地图上黄线是轨迹，橙色的 D1、D2 是每天住的地方，白色小字是每 5 公里或 10 公里的里程。</p>
+    <h2>导出 GPX</h2>
+    <p>面板顶上点「下载 GPX」，拿到一个 .gpx 文件，里面有整条轨迹，还有营地、垭口、海子的航点。</p>
     <ul>
-      <li>左侧面板从上往下：简介 → 里程/爬升/最高最低海拔 → <b>行程安排</b>（每天从哪走到哪、几公里、爬升下降、住哪、营地海拔）→ 海拔剖面 → 沿途关键点 → 季节。</li>
-      <li>点<b>行程里的某一天</b>，地图会飞到当天终点营地；点<b>关键点</b>会弹照片和海拔。</li>
-      <li>地图上黄线是轨迹，橙色 <b>D1…Dn</b> 标的是每天宿营位置，白色小字是每 5/10 公里的里程。</li>
+      <li>两步路：我的 → 轨迹 → 右上角导入，选这个文件。</li>
+      <li>Garmin：Garmin Connect 网页版 → 训练 → 路线 → 导入 GPX。</li>
+      <li>COROS、SUUNTO、华为运动健康：App 里的「路线 → 导入 GPX」同理。</li>
     </ul>
-    <h2>三、导出 GPX（导入两步路 / 手表）</h2>
-    <ul>
-      <li>在面板顶部点 <b>⬇ 下载 GPX</b>，会得到一个 .gpx 文件（含整条轨迹 + 营地/垭口/海子航点）。</li>
-      <li><b>两步路</b>：我的 → 轨迹 → 右上角「导入」→ 选择 GPX 文件（或从文件管理器分享到两步路）。</li>
-      <li><b>Garmin</b>：Garmin Connect 网页版 → 训练 → 路线 → 导入 GPX；手表同步后即可导航。</li>
-      <li><b>COROS / SUUNTO / 华为运动健康</b>：App 里「路线 → 导入 GPX」同理。</li>
-      <li>导出的海拔来自公开地形模型，仅供行前参考，<b>不要当导航数据直接用</b>。</li>
-    </ul>
-    <h2>四、3D 沿线导览</h2>
-    <p>点右下角 <b>▶ 3D 沿线导览</b>，一个 🚶 小人会从起点沿轨迹走到终点，镜头跟着它走、朝向自动转向，左上角显示已走里程和当前海拔。再点一次即停；你手动调角度、拖动地图也会立刻停下，把控制权还给你。</p>
-    <h2>五、数据说明</h2>
-    <p>轨迹主要来自两步路/六只脚用户公开的实测 GPX，地形与影像来自公开瓦片服务。发现明显错误（走错线、少一天、营地不对）请写信到 <a href="mailto:${MAIL}">${MAIL}</a>，我们会改。</p>`},
+    <p>海拔是地形模型算的，行前参考，别直接当导航数据用。</p>
+    <h2>3D 沿线导览</h2>
+    <p>点右下角，一个走路的小人从起点走到终点，镜头跟着它，朝向跟着路转，左上角显示走了多少公里、现在多高。再点一次就停。你手动转角度或者拖地图，它也会停下。</p>
+    <h2>数据错了</h2>
+    <p>走错线、少一天、营地标歪了，写信到 <a href="mailto:${MAIL}">${MAIL}</a>，我改。</p>`},
   about: {t:'关于山径', body:`
-    <p>「山径 SHANJING · 3D 徒步路书」是一个个人维护的免费站点，起因很简单：<b>网上有大量徒步攻略，但几乎没有一条能让你一眼看清“这条路在地球上到底怎么走”</b>。</p>
-    <p>所以我们做三件事：</p>
-    <ul>
-      <li><b>3D 地形 + 卫星影像</b>：一条线从哪个村子进山、朝哪个方向走、翻哪几道垭口，直接在地球上看。</li>
-      <li><b>能用的路书</b>：每天走多少公里、爬升多少、住哪个营地、哪几个月能去、从哪个城市怎么坐车到起点。</li>
-      <li><b>可下载</b>：每条线路都能导出 GPX，直接导入两步路、六只脚、Garmin、Suunto、COROS 等。</li>
-    </ul>
-    <h2>数据从哪来</h2>
-    <ul>
-      <li>轨迹：两步路、六只脚等平台的用户公开实测 GPX</li>
-      <li>地形：AWS Terrain Tiles（Terrarium）· 影像：Esri World Imagery</li>
-      <li>照片：各地文旅部门/媒体公开文章，已注明来源，如有侵权即删</li>
-      <li>路书文字：公开攻略（8264、两步路、各地户外公众号）整理，并标注不确定的部分</li>
-    </ul>
-    <h2>目前状态</h2>
-    <p>线路库已收录 <b id="docCount"></b> 条中国徒步线路；有完整行程与季节路书的线路正在逐条补充。发现数据错误、路线漏了、想推荐一条线，都欢迎写信。</p>
-    <h2>联系我们</h2>
-    <p>邮箱：<a href="mailto:${MAIL}">${MAIL}</a>（纠错、供稿、合作、侵权处理均用此邮箱）</p>
-    <p style="color:#8f9cab;font-size:12.5px;margin-top:24px">本站内容仅供学习与行前参考，不提供向导、组团与任何有偿服务。最后更新：2026-12。</p>`}
+    <p>「山径」是我一个人做的免费站点。起因是我想看一条徒步线路在地球上到底怎么走。网上的攻略大多是文字加几张照片，看完还是不知道从哪个村子上山、往哪边翻。</p>
+    <p>所以每条线都做成三样东西：能在真实地形上转着看的地图；能用的路书，每天多少公里、住哪、什么时候去；一个能导进两步路的 GPX。</p>
+    <h2>数据哪来的</h2>
+    <p>轨迹来自两步路、六只脚上用户公开的实测 GPX。地形用 AWS Terrain Tiles，影像用 Esri World Imagery。照片来自各地文旅部门和媒体的公开文章，标了来源，侵权就删。路书文字是我翻 8264、两步路和一堆公众号攻略整理的，拿不准的地方会写出来。</p>
+    <h2>现在</h2>
+    <p>线路库收了 <b id="docCount"></b> 条线，目前只有他念他翁两条写完了路书，剩下的在补。</p>
+    <p>发现数据错了、漏了哪条线、想推荐一条，都发 <a href="mailto:${MAIL}">${MAIL}</a>。</p>
+    <p style="color:#8f9cab;font-size:12.5px;margin-top:22px">最后更新 2026 年 12 月。</p>`}
 };
 function renderDoc(key){
   const d = PAGES[key]; if(!d){ location.hash='#/'; return; }
@@ -1076,7 +1119,7 @@ function fit(gj){
   const b = new maplibregl.LngLatBounds();
   coords.forEach(c=>b.extend(c));
   const mobile = window.innerWidth<=820;
-  S.map.fitBounds(b,{padding: mobile? {top:50,bottom:Math.round(window.innerHeight*0.5),left:10,right:10}
+  S.map.fitBounds(b,{padding: mobile? {top:70,bottom:110,left:16,right:16}
                                    : {top:70,bottom:70,left:390,right:70}, pitch:52, bearing:-20, duration:1000});
 }
 function hav(lat1,lon1,lat2,lon2){
