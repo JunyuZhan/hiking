@@ -103,6 +103,9 @@ def main():
             missing.append(c['file'])
         km = (c['dist'] or 0) / 1000
         c['level'] = level_of(km, c.get('gain') or 0, c.get('eleMax') or 0)
+        if not c.get('nameEn'):
+            # 源站没给英文名的用 slug 拼一个（Gongga Loop / Yubeng Village…），别留空
+            c['nameEn'] = ' '.join(w.capitalize() for w in c['slug'].split('-'))
     json.dump(cat, open(os.path.join(ROOT, 'data', 'catalog.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     from collections import Counter
     print('prov missing:', missing)

@@ -104,7 +104,10 @@ def parse(path):
     du_zh = du
     for k, v in zh.items():
         du_zh = du_zh.replace(k, str(v)) if len(k) == 1 else du_zh
-    nums = re.findall(nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
+    # 先找「徒步本身 N 天」这种更准的说法（例：希夏邦马 全程 10—14 天，徒步本身 9 天）
+    m2 = re.search(r'徒步[^0-9]{0,10}' + nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
+    nums = [(m2.group(1), m2.group(2)) for m2 in [m2]] if m2 else []
+    nums = nums or re.findall(nh + r'(?:\s*[—\-–~～]\s*' + nh + r')?\s*天', du_zh)
     if nums:
         a = int(nums[0][0])
         b = int(nums[0][1]) if nums[0][1] else a

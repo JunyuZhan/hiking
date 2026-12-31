@@ -624,7 +624,6 @@ function initMap(){
     S.map.on('zoom', declutter);
     S.map.on('pitchend', updViewHint);
     S.map.on('rotateend', updViewHint);
-    if(S.pendingRoute) loadRouteData(S.pendingRoute);
   });
 }
 
@@ -648,8 +647,8 @@ async function openRoute(file, fromHash){
   if(!fromHash) location.hash = '#/r/' + encodeURIComponent(file.replace('.json',''));
   S.file = file;
   show('route');
-  if(!S.map){ initMap(); S.pendingRoute = file; return; }
-  loadRouteData(file);
+  if(!S.map) initMap();
+  loadRouteData(file);   // 不等地图 load：面板/剖面先出来，地图 source 建好后再塞线
 }
 
 let loadSeq = 0;
@@ -673,6 +672,13 @@ async function loadRouteData(file){
     S.cum.push(S.cum[i-1] + (S.segStart.has(i)? 0 : hav(y1,x1,y2,x2)));
   }
   S.total = S.cum[S.cum.length-1];
+  // 轨迹被简化过：折线长度比源站按原始 GPX 量的 dist 短 0.3%—10%。以 properties.dist 为准，
+  // 把累计里程整体按比例缩放，这样逐日里程、分段、剖面刻度与目录里程是同一套数。
+  if(gj.properties && gj.properties.dist && S.total>0 && Math.abs(gj.properties.dist-S.total)>50){
+    const k = gj.properties.dist/S.total;
+    for(let i=0;i<S.cum.length;i++) S.cum[i]*=k;
+    S.total = gj.properties.dist;
+  }
   // 指南
   const guide = gOf(base);
   if(guide && !guide.days && guide.de) guide.days = estDays(guide.de);
@@ -695,12 +701,7 @@ async function loadRouteData(file){
     });
     S.pois.sort((a,b)=>a.km-b.km);
   }
-  // 地图数据
-  S.map.getSource('route').setData({type:'Feature',geometry:gj.geometry,properties:{}});
-  S.map.getSource('days').setData({type:'FeatureCollection',features: S.days.map((d,i)=>({
-    type:'Feature', properties:{d:i+1},
-    geometry:{type:'LineString', coordinates: S.flat.slice(d.i0, d.i1+1)}
-  }))});
+  // 面板 / 标记 / 视角先落地（不依赖 style 是否 load 完）
   renderPanel(gj, guide);
   renderMarkers(gj);
   if(window.innerWidth<=820){
@@ -708,6 +709,18 @@ async function loadRouteData(file){
     document.getElementById('btnToggle').textContent='▴';
   }
   fit(gj);
+  // 地图 source 要等 style load 才建好（首屏立刻点卡片 / 深链接时还没建）→ 建好后再塞数据，不挡面板
+  const putData = ()=>{
+    if(seq!==loadSeq) return;
+    const rs = S.map.getSource('route'), ds = S.map.getSource('days');
+    if(!rs || !ds){ S.map.once('load', putData); return; }
+    rs.setData({type:'Feature',geometry:gj.geometry,properties:{}});
+    ds.setData({type:'FeatureCollection',features: S.days.map((d,i)=>({
+      type:'Feature', properties:{d:i+1},
+      geometry:{type:'LineString', coordinates: S.flat.slice(d.i0, d.i1+1)}
+    }))});
+  };
+  putData();
 }
 
 /* 工具：累计距离 → 索引 */
@@ -795,6 +808,23 @@ function buildDays(guide){
   return days;
 }
 
+/* 没有文字路书的线路：从轨迹本身读出来的几条事实（形态/海拔/坡度），不编内容 */
+function trackRead(p){
+  const s = p.s || S.flat[0], e = p.e || S.flat[S.flat.length-1];
+  const gap = hav(s[1],s[0],e[1],e[0]);
+  const ele = p.ele || [], n = ele.length, km = S.total/1000;
+  let imax = 0; ele.forEach((v,i)=>{ if(v>ele[imax]) imax = i; });
+  const kmMax = n>1 ? imax/(n-1)*km : 0;
+  const out = [];
+  out.push(['形态', gap < 300 ? `环线（起点终点相距约 ${Math.max(10,Math.round(gap/10)*10)} 米）`
+    : `穿越线（两端相距 ${(gap/1000).toFixed(1)} 公里，要安排接驳或两台车）`]);
+  if(n>1){
+    out.push(['海拔', `${Math.round(p.eleMin)}—${Math.round(p.eleMax)} 米，最高点在约 ${kmMax.toFixed(1)} 公里处`]);
+    out.push(['坡度', `平均每公里爬升 ${Math.round(p.eleGain/km)} 米`]);
+  }
+  return out;
+}
+
 /* ================= 面板 ================= */
 function renderPanel(gj, guide){
   const p = gj.properties;
@@ -805,7 +835,11 @@ function renderPanel(gj, guide){
   const ele = p.ele, el = document.getElementById('rScroll');
   let h = '';
   if(guide) h += `<p class="lede">${guide.intro}</p>`;
-  else h += `<p class="note" style="margin:2px 0 10px">这条线源站没有单独的线路页，只有轨迹，所以没有文字路书（怎么到起点、季节、分段）。下面的数字都按轨迹算。</p>`;
+  else {
+    const rf = trackRead(p);
+    h += `<p class="note" style="margin:2px 0 10px">这条线源站没有单独的线路页，只有轨迹，所以没有文字路书（怎么到起点、季节）。下面几条是从轨迹读出来的。</p>`;
+    h += `<div class="card2"><h3>轨迹读数</h3><div class="facts">` + rf.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('') + `</div></div>`;
+  }
   h += `<div class="stats">
       <div class="stat"><b>${(p.dist/1000).toFixed(1)}</b><span>公里</span></div>
       <div class="stat"><b>+${p.eleGain}</b><span>爬升 m</span></div>
