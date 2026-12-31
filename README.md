@@ -25,6 +25,7 @@
 | `data/poi/*.json` | 85 个 POI 文件（name/name_en/type: water|peak|hut|village/lat/lng，运行时用轨迹插值补海拔） |
 | `data/poi-salt.json` / `data/poi-2026.json` | 他念他翁两条线路的 POI（含 ele） |
 | `data/catalog.json` | 线路目录：file/slug/name/nameEn/dist/gain/eleMin/eleMax/s/e/poi/spark（80 点海拔缩略曲线）/prov（省份）/level（难度 1–5） |
+| `data/photos.json` | 实景照片登记：只对真正有照片的线路登记（目前他念他翁 19 张，来源＝昌都市旅游发展局 2024-02-20 文章）。没有照片的线路不借图，卡片上显示本线路封面并注明是本站绘制 |
 | `data/geo/provinces.json` | 阿里 DataV 全国省界，用来给线路判省份（`scripts/enrich-catalog.py`） |
 | `data/covers/*.jpg` | 136 张 480×270 封面图（Esri 卫星瓦片拼接 + 轨迹叠加），由 `scripts/make-covers.py` 生成 |
 | `data/photos/` | 19 张实景照片（昌都市旅游发展局公开文章，标注来源，侵删） |

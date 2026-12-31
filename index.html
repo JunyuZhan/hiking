@@ -339,7 +339,7 @@
       <div class="s" id="photoSub"></div>
       <div class="e" id="photoEle"></div>
     </div>
-    <div class="src">图片：昌都市旅游发展局公开文章 · 版权归原作者，侵删</div>
+    <div class="src" id="photoSrc"></div>
   </div>
 
   <div id="fly">
@@ -352,12 +352,6 @@
 <script src="vender/maplibre-gl.js"></script>
 <script>
 /* ================= 数据 ================= */
-const PHOTOS = {
-  water:['p1.png','p3.png','p4.png','p6.png','p9.png','p12.png','p13.png','p14.png','p15.png','p16.png'],
-  peak:['p5.png','p10.png','p18.png','p19.png','p2.png'],
-  hut:['p8.png','p11.png','p7.png'],
-  village:['p17.png']
-};
 const TYPE_META = {
   water:{icon:'💧',color:'#2b8cff',label:'海子'},
   peak:{icon:'⛰️',color:'#b06cff',label:'山峰'},
@@ -866,11 +860,25 @@ function renderMarkers(gj){
 }
 
 /* ================= 照片卡 ================= */
-function photoFor(p, i){ const arr = PHOTOS[p.type] || PHOTOS.water; return 'data/photos/'+arr[i%arr.length]; }
+// data/photos.json 里只登记确实有实景照片的线路；其他线路不借别人的图。
+function photoSet(){ return (S.photos||{})[S.file] || null; }
 function openPhoto(p){
-  S.photoIdx = (S.photoIdx+1) % 10;
   const m = TYPE_META[p.type] || TYPE_META.village;
-  document.getElementById('photoImg').src = photoFor(p, S.photoIdx);
+  const img = document.getElementById('photoImg'), src = document.getElementById('photoSrc');
+  const set = photoSet();
+  if(set && set.imgs && set.imgs.length){
+    S.photoIdx = (S.photoIdx+1) % set.imgs.length;
+    img.src = 'data/photos/'+set.imgs[S.photoIdx]; img.style.display='block';
+    img.alt = p.name;
+    src.innerHTML = '图：<a href="'+set.url+'" target="_blank" rel="noopener" title="'+set.credit+'">'+(set.short||set.credit)+'</a> · 线路图集，非点位实拍 · 侵删';
+  } else if(S.file){
+    img.src = coverUrl(S.file); img.style.display='block';
+    img.alt = '线路封面';
+    src.textContent = '这条路没有实景照片，图是本站用 Esri 卫星影像加轨迹画的封面，只表示位置。';
+  } else {
+    img.style.display='none'; img.removeAttribute('src');
+    src.textContent = '这条路没有实景照片。';
+  }
   document.getElementById('photoTitle').textContent = (m.icon+' ')+p.name;
   document.getElementById('photoSub').textContent = p.sub || (m.label + (p.name_en? ' · '+p.name_en : ''));
   document.getElementById('photoEle').textContent = (p.ele? '海拔约 '+p.ele+' m' : '') + (p.km!=null? ' · 距起点 '+p.km.toFixed(1)+' km' : '');
@@ -927,7 +935,8 @@ const PAGES = {
     <h2>管控区</h2>
     <p>有些线路所在的地方已经是生态管控区、自然保护区或边境管理区。比如他念他翁，芒康县从 2026 年 6 月 21 日起禁止经营性进山。这页只做资料记录，不鼓励也不组织进入。以当地政府和保护区的最新公告为准。</p>
     <h2>照片</h2>
-    <p>照片来自政府文旅部门、媒体或网络的公开文章，版权归原作者，页面上标了来源。你是权利人又不想被用，发邮件到 <a href="mailto:${MAIL}">${MAIL}</a>，我收到就删。</p>
+    <p>只有他念他翁有实景照片，19 张，取自昌都市旅游发展局官网 2024 年 2 月 20 日的一篇文章（来源标注「芒康旅游」），每张照片下面的卡片上写了出处。版权归原作者，如果不想被用，发邮件到 <a href="mailto:${MAIL}">${MAIL}</a>，我收到就删。</p>
+    <p>其他线路没有实景照片，卡片上那张是本站用 Esri 卫星影像加轨迹自己画的封面，不是别人拍的。</p>
     <h2>地图和影像</h2>
     <p>卫星影像 © Esri / Maxar / Earthstar Geographics，地形瓦片 © AWS Terrain Tiles。界线和地名不代表本站立场。</p>`},
   help: {t:'使用说明', body:`
@@ -959,7 +968,7 @@ const PAGES = {
     <p>「山径」是我一个人做的免费站点。起因是我想看一条徒步线路在地球上到底怎么走。网上的攻略大多是文字加几张照片，看完还是不知道从哪个村子上山、往哪边翻。</p>
     <p>所以每条线都做成三样东西：能在真实地形上转着看的地图；能用的路书，每天多少公里、住哪、什么时候去；一个能导进两步路的 GPX。</p>
     <h2>数据哪来的</h2>
-    <p>轨迹来自两步路、六只脚上用户公开的实测 GPX。地形用 AWS Terrain Tiles，影像用 Esri World Imagery。照片来自各地文旅部门和媒体的公开文章，标了来源，侵权就删。路书文字是我翻 8264、两步路和一堆公众号攻略整理的，拿不准的地方会写出来。</p>
+    <p>轨迹来自两步路、六只脚上用户公开的实测 GPX。地形用 AWS Terrain Tiles，影像用 Esri World Imagery，首页封面和卡片里的卫星图是我用 Esri 影像自己拼的。实景照片目前只有他念他翁那 19 张，来自昌都市旅游发展局公开文章，图下面标了出处，侵权就删。路书文字是我翻 8264、两步路和一堆公众号攻略整理的，拿不准的地方会写出来。</p>
     <h2>现在</h2>
     <p>线路库收了 <b id="docCount"></b> 条线，目前只有他念他翁两条写完了路书，剩下的在补。</p>
     <p>发现数据错了、漏了哪条线、想推荐一条，都发 <a href="mailto:${MAIL}">${MAIL}</a>。</p>
@@ -1184,7 +1193,11 @@ function hav(lat1,lon1,lat2,lon2){
 
 /* ================= 启动 ================= */
 (async function(){
-  const cat = await fetch('data/catalog.json').then(r=>r.json());
+  const [cat, photos] = await Promise.all([
+    fetch('data/catalog.json').then(r=>r.json()),
+    fetch('data/photos.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+  ]);
+  S.photos = photos || {};
   S.cat = cat.sort((a,b)=> (b.dist||0)-(a.dist||0));
   renderHome();
   show('home');
