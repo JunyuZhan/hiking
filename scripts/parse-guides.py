@@ -41,11 +41,13 @@ def parse(path):
     out = {}
     h1 = soup.find('h1')
     out['n'] = clean(h1.get_text()) if h1 else ''
+    CAP = re.compile(r'配图|Wikimedia|CC BY|Unsplash|Photo:|图：')
     for el in art.find_all(['h2', 'p']):
         if el.name == 'h2':
             break
-        if el.name == 'p' and len(clean(el.get_text())) > 40:
-            out['i'] = clean(el.get_text())
+        t = clean(el.get_text())
+        if el.name == 'p' and len(t) > 40 and not CAP.search(t):
+            out['i'] = t
             break
 
     # 速览
@@ -63,7 +65,7 @@ def parse(path):
 
     # 路线分段（可能多个 variant 的 h2）
     segs = []
-    for u in blocks_after(art, lambda t: t.startswith('路线')):
+    for u in blocks_after(art, lambda t: '路线' in t):
         for li in u.find_all('li'):
             t = clean(li.get_text(' '))
             if not t:
@@ -78,7 +80,7 @@ def parse(path):
 
     # 季节 / 难度（含 "难度与风险"）/ 到达
     for pred, key in ((lambda t: t in ('最佳季节', '季节与天气'), 'se'), (lambda t: t.startswith('难度'), 'df2'),
-                      (lambda t: t in ('如何到达', '怎么到达', '交通', '交通与补给'), 'tr')):
+                      (lambda t: t in ('如何到达', '怎么到达', '交通', '交通与补给', '交通与返程'), 'tr')):
         b = blocks_after(art, pred)
         txt = ' '.join(clean(x.get_text()) for x in b if x.name in ('p', 'div', 'ul'))
         if txt and key not in out:
@@ -107,14 +109,21 @@ def parse(path):
         a = int(nums[0][0])
         b = int(nums[0][1]) if nums[0][1] else a
         out['de'] = max(1, min(a, b))
-    elif '小时' in du and not nums:
+    elif '小时' in du or '半天' in du or '整天' in du:
         out['de'] = 1
     return out
 
 
+# 逐条人工核对后的订正/说明（键 = 源站页 slug）
+NOTES = {
+    'shishapangma': '上面「全长」引的是公开记录的一次走法（9 个徒步日、约 96 公里，南坡一段、北坡一段，中间回聂拉木坐车）；本站这条轨迹是从头走到尾的连续线，量出来 163.6 公里，不是同一条走法。两边数字都放着，别混着看。',
+}
+
+
 if __name__ == '__main__':
     cat = json.load(open(os.path.join(ROOT, 'data', 'catalog.json')))
-    slugs = sorted({c['slug'] for c in cat} - {'abc-trek', 'maclehose-trail'})
+    # guides.json 以「源站线路页 slug」为键：catalog 里是 c.page，没有 page 的就是 c.slug（= 文件名基名）
+    slugs = sorted({(c.get('page') or c['slug']) for c in cat} - {'abc-trek', 'maclehose-trail'})
     res, bad = {}, []
     for s in slugs:
         p = os.path.join(SRC, s + '.html')
@@ -127,6 +136,8 @@ if __name__ == '__main__':
             g = None
             print('parse err', s, e)
         if g and g.get('i'):
+            if s in NOTES:
+                g['note'] = NOTES[s]
             res[s] = g
         else:
             bad.append(s)
