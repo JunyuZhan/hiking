@@ -374,16 +374,17 @@ const TYPE_META = {
 const GUIDES = {
   'abc-trek': {
     region:'尼泊尔 · 安纳普尔纳保护区 · 博卡拉西北',
-    intro:'ABC 就是安纳普尔纳大本营，海拔 4131 米，站在营地中间一圈全是雪山：安纳普尔纳 I、鱼尾峰、辛楚利。路从 Siwai 的公路尽头起步（博卡拉坐 4 小时山路巴士），经 Chhomrong、Bamboo、Deurali 到 MBC，再上去就是大本营，然后原路下。47.6 公里，六天正好。不用技术装备，一路茶屋，到点有床有热饭，小包就够。',
+    intro:'ABC 就是安纳普尔纳大本营，海拔 4131 米，站在营地中间一圈全是雪山：安纳普尔纳 I、鱼尾峰、辛楚利。路从 Siwai 的公路尽头起步（博卡拉坐 4 小时山路巴士），经 Chhomrong、Bamboo、Deurali 到 MBC，再上去就是大本营，然后原路下。54.7 公里，六天正好。不用技术装备，一路茶屋，到点有床有热饭，小包就够。',
     transport:'加德满都飞博卡拉 25 分钟，或者 tourist bus 七八个小时。博卡拉 Baglung 车站坐去 Siwai 方向的山路巴士，三四个小时，公路尽头下车就是起点。进山要 ACAP 许可加 TIMS 卡，博卡拉 Lakeside 那边能办，带护照和两张照片，一天搞定。',
     seasons:[['3–5 月','杜鹃开，雪线还低'],['6–8 月','雨季，蚂蟥多，路滑'],['9–11 月','天最清，人最多，最好'],['12–2 月','冷，高处茶屋会关']],
+    note:'分天的公里数和营地海拔照线路页的手表实测（54.72 公里、累计爬升 4,568 米）；本站导入的 GPX 被简化过，折线量出来 47.6 公里，所以页面上的里程按线路页的数。',
     days:[
-      {from:'Siwai 1643m', to:'Chhomrong 2170m', km:2.3, stay:'Chhomrong'},
-      {from:'Chhomrong', to:'Bamboo 2300m', km:10.2, stay:'Bamboo'},
-      {from:'Bamboo', to:'Deurali 3152m', km:17.6, stay:'Deurali'},
-      {from:'Deurali', to:'MBC → ABC 4131m', km:24.5, stay:'Annapurna Base Camp'},
-      {from:'ABC', to:'原路下到 Bamboo', km:37.9, stay:'Bamboo'},
-      {from:'Bamboo', to:'回 Siwai 出山', km:47.7, stay:'Siwai'}
+      {from:'Siwai 1643m', to:'Chhomrong 2221m', km:2.65, stay:'Chhomrong'},
+      {from:'Chhomrong', to:'Bamboo 2300m', km:11.60, stay:'Bamboo'},
+      {from:'Bamboo', to:'Deurali 3152m', km:20.02, stay:'Deurali'},
+      {from:'Deurali', to:'MBC → ABC 4131m', km:27.91, stay:'Annapurna Base Camp'},
+      {from:'ABC', to:'原路下到 Bamboo', km:43.15, stay:'Bamboo'},
+      {from:'Bamboo', to:'回 Siwai 出山', km:54.7, stay:'Siwai'}
     ]
   },
   'maclehose-trail': {
@@ -422,7 +423,7 @@ const GUIDES = {
     seasons:[['6 月','杜鹃开，垭口有残雪'],['7–8 月','花海，雷雨多'],['9–10 月','秋色，全年最稳'],['11–5 月','封山']],
     passes:[{d:2,f:0.5,name:'龚拉垭口'},{d:4,f:0.35,name:'耍拉垭口'},{d:6,f:0.45,name:'木多改垭口'},{d:7,f:0.45,name:'错两腊灯垭口'},{d:8,f:0.5,name:'5100 垭口'}],
     days:[
-      {from:'拉岗村 3437m', to:'一字泵草甸 4400m', km:8.5, stay:'一字泵营地'},
+      {from:'拉岗村 3437m', to:'一字泵草甸 4400m', km:7.0, stay:'一字泵营地'},
       {from:'一字泵', to:'加米错 → 龚拉垭口 → 切坛营地', km:19.0, stay:'切坛营地'},
       {from:'切坛营地', to:'地泵牧场', km:30.0, stay:'地泵牧场'},
       {from:'地泵牧场', to:'耍拉垭口 → 揉错 → 胸龚曲隆牧场', km:41.0, stay:'胸龚曲隆牧场'},
@@ -808,14 +809,15 @@ function buildDays(guide){
   let prev = 0;
   guide.days.forEach((d, i)=>{
     let km = Math.min(d.km, totalKm);
-    if(i < guide.days.length-1){
-      // 在 km±1.2km 找最低点
+    if(i === guide.days.length-1) km = Math.round(totalKm*10)/10;
+    else if(guide.auto){
+      // 在 km±1.2km 找最低点（只对自动切出来的日子做；手写的逐日公里数是原样）
       const sw = Math.min(1.2, (km - prev) * 0.3);
       const lo = Math.max(prev+0.3, km-sw), hi = Math.min(totalKm-1, km+sw);
       let bestK=km, bestE=1e9;
       for(let k=lo;k<=hi;k+=0.2){ const e=eleAtKm(k); if(e<bestE){ bestE=e; bestK=k; } }
       km = Math.round(bestK*10)/10;
-    } else km = Math.round(totalKm*10)/10;
+    }
     // 爬升/下降
     let asc=0, desc=0;
     const e0 = eleAtKm(prev), e1 = eleAtKm(km);
