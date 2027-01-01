@@ -851,6 +851,20 @@ function trackRead(p){
   return out;
 }
 
+
+/* 源页的分段有时只写到半路（如珠峰东坡写到 51.5 公里，返程没写）——如实说明 */
+function segTail(){
+  const g = gOf(S.file); if(!g || !g.segments) return '';
+  let last = 0;
+  g.segments.forEach(x=>{
+    const m = (x[1]||'').match(/([\d,.]+)\s*[—–\-~]\s*([\d,.]+)\s*(?:公里|km)/i);
+    if(m){ const v = parseFloat(m[2].replace(/,/g,'')); if(v > last) last = v; }
+  });
+  const tot = S.total/1000;
+  if(last > 0 && last < tot - 1.5) return `<p class="note">线路页的分段写到 ${last} 公里，后面到现在这条轨迹的终点（${tot.toFixed(1)} 公里）页面没分段。</p>`;
+  return '';
+}
+
 /* ================= 面板 ================= */
 function renderPanel(gj, guide){
   const p = gj.properties;
@@ -897,7 +911,7 @@ function renderPanel(gj, guide){
   if(guide && guide.segments && guide.segments.length){
     h += `<div class="card2"><h3>分段 · ${guide.segments.length} 段</h3><div class="segs">` +
       guide.segments.map((g,i)=>`<div class="seg" data-i="${i}"><div class="h">${g[0]||('第 '+(i+1)+' 段')}${g[1]?`<i>${g[1]}</i>`:''}</div><p>${g[2]||''}</p></div>`).join('') +
-      `</div><p class="note">点一段，地图飞过去</p></div>`;
+      `</div><p class="note">点一段，地图飞过去</p>${segTail()}</div>`;
   }
   h += `<div class="card2"><h3>海拔剖面</h3>
       <svg id="profile" viewBox="0 0 320 112" preserveAspectRatio="none"></svg>
