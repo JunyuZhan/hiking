@@ -214,6 +214,21 @@ def parse(path):
             out['rg'] = mm.group(1)
             break
 
+    # 没有速览块的页面（丙中洛）：从简介首段里找「全程约 x 公里…」和「多数人一天…」
+    if not out.get('len') and out.get('i'):
+        mm = re.search(r'全程约[^。；]{0,60}?公里[^。]{0,30}', out['i'])
+        if mm:
+            out['len'] = re.split(r'[，,]\s*(?:多数人|一般|建议)', mm.group(0))[0].strip('，, ')
+        if not out.get('du'):
+            mm = re.search(r'[^。，]{0,8}(?:半天|一天|两三天|数天|\d+\s*天)[^。]{0,10}', out['i'])
+            if mm:
+                out['du'] = mm.group(0).strip('，, ')
+    # 难度段开头就是评级的页面（丙中洛「中等偏下，属沿江单向线…」）→ 拆出 df
+    if not out.get('df') and out.get('risk'):
+        seg = out['risk'][:24].split('，')[0].strip()
+        if 2 <= len(seg) <= 12 and re.search(r'易|轻松|中等|难|偏下|偏上|入门|进阶', seg):
+            out['df'] = seg
+            out['risk'] = out['risk'][len(seg):].lstrip('，, 。')
     d = days_from(out.get('du', ''))
     if d:
         out['de'] = d

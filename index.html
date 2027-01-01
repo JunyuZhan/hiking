@@ -401,6 +401,7 @@ const GUIDES = {
   },
   'taniantaweng-2026': {
     region:'西藏 · 昌都 · 芒康县 → 左贡县',
+    note:'这条轨迹是两步路帖子的那条（原帖记 52.1 公里），导入这里算 47.7 公里，最后下巴藏村的一小段没记全，轨迹停在海子下方 4363 米处；第 6 天「出山」按原帖写的。',
     intro:'他念他翁在昌都，芒康和左贡之间，主峰大米勇 6324 米。看海线从盐井这边的拉岗村上，翻三道 4900 米上下的垭口，经过乌格曲隆错、错呷婆这些海子，从巴藏方向出去。47.7 公里，轻装五六天走完，马帮能跟。',
     transport:'香格里拉坐班车到德钦，再转盐井，六七个小时；从盐井包车到拉岗，一个人一百块左右。或者飞昌都邦达机场，从左贡进来，经沙多到拉岗，二百六十多公里。',
     seasons:[['6 月','杜鹃开，雪线没退'],['7–8 月','花最多，下午常下雨'],['9–10 月','秋色，天最稳，推荐'],['11–5 月','封山，别去']],
@@ -857,7 +858,10 @@ function renderPanel(gj, guide){
   document.getElementById('rSub').textContent = (guide && guide.region) ? guide.region : ((_cur.prov||'') + ' · 3D 路书');
   const ele = p.ele, el = document.getElementById('rScroll');
   let h = '';
-  if(guide) h += `<p class="lede">${guide.intro}</p>`;
+  if(guide){
+    h += `<p class="lede">${guide.intro}</p>`;
+    if(guide.note) h += `<p class="note">${guide.note}</p>`;
+  }
   else {
     const rf = trackRead(p);
     h += `<p class="note" style="margin:2px 0 10px">这条线源站没有单独的线路页，只有轨迹，所以没有文字路书（怎么到起点、季节）。下面几条是从轨迹读出来的。</p>`;
@@ -878,9 +882,9 @@ function renderPanel(gj, guide){
   if(guide && guide.transport) h += `<div class="card2"><h3>怎么到起点</h3><p style="white-space:pre-line">${guide.transport}</p></div>`;
   if(guide && guide.facts && guide.facts.length){
     h += `<div class="card2"><h3>耗时和路况</h3><div class="facts">` +
-      guide.facts.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('') + `</div>` + (guide.note?`<p class="note">${guide.note}</p>`:'') + `</div>`;
+      guide.facts.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('') + `</div>` + `</div>`;
   }
-  if(guide && guide.risk) h += `<div class="card2"><h3>风险与合规</h3><p style="white-space:pre-line">${guide.risk}</p></div>`;
+  if(guide && guide.risk) h += `<div class="card2"><h3>难度、风险与合规</h3><p style="white-space:pre-line">${guide.risk}</p></div>`;
   if(S.days.length>1){
     const iters = guide && guide.iters ? `<div class="segs">` +
         guide.iters.map(x=>`<div class="seg"><div class="h">${x[0]}</div><p>${x[1]}</p></div>`).join('') +
@@ -977,10 +981,12 @@ function renderProfile(gj){
 function renderPoiList(){
   const box = document.getElementById('poiList');
   if(!box) return;
+  const dup = {}; S.pois.forEach(p=>{ dup[p.name] = (dup[p.name]||0)+1; });
   box.innerHTML = S.pois.map((p,i)=>{
     const m = TYPE_META[p.type] || TYPE_META.village;
+    const km = dup[p.name] > 1 && p.km != null ? `<span class="ele" style="margin-right:6px">${p.km.toFixed(1)} km</span>` : '';
     return `<div class="poi-item" data-i="${i}"><span class="dot" style="background:${m.color}"></span>
-      <span>${m.icon} ${p.name}</span><span class="ele">${p.ele||'—'} m</span></div>`;
+      <span>${m.icon} ${p.name}</span>${km}<span class="ele">${p.ele||'—'} m</span></div>`;
   }).join('');
   box.querySelectorAll('.poi-item').forEach(el=>el.addEventListener('click',()=>focusPoi(+el.dataset.i)));
 }
@@ -1343,9 +1349,6 @@ function stopFly(keepHud){
 
 /* ================= 路线辅助 ================= */
 function poiPath(file){
-  if(file==='taniantaweng-2026.json') return 'data/poi-2026.json';
-  if(file==='taniantaweng.json') return 'data/poi-salt.json';
-  const c = S.cat.find(c=>c.file===file) || {};
   return 'data/poi/'+file.replace('.json','')+'.json';
 }
 
