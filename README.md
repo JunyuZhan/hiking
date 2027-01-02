@@ -3,7 +3,8 @@
 把中国经典徒步线路做成「站在它上面看」的 3D 路书：3D 地形 + 卫星影像 + 逐日行程 + 关键点实景照片，打开就能看清
 **从哪个村子进山、往哪走、翻哪几道垭口、每天走多少公里、住哪个营地、哪几个月能去**，并且可以把线路导出 GPX 导入两步路 / Garmin / COROS / SUUNTO。
 
-线上：https://hiking-9qy.pages.dev/ （自定义域 hiking.albertzhan.top）
+官方网站：https://hiking.ods.cc.cd/  
+Cloudflare Pages 备用入口：https://hiking-9qy.pages.dev/
 联系：397791043@qq.com
 
 ## 当前功能
