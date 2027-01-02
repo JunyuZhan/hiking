@@ -50,12 +50,22 @@
   .chip:hover{color:#fff;border-color:rgba(255,255,255,.3)}
   .chip.on{background:#e9eef3;color:#0d1117;border-color:#e9eef3;font-weight:600}
   .filters2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  #prov,#lvl{appearance:none;-webkit-appearance:none;background:rgba(13,17,23,.65);border:1px solid var(--line);border-radius:999px;
+  #prov,#lvl,#grp{appearance:none;-webkit-appearance:none;background:rgba(13,17,23,.65);border:1px solid var(--line);border-radius:999px;
     color:#cfd9e3;font-size:12.5px;padding:9px 32px 9px 15px;font-family:inherit;cursor:pointer;outline:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239aa7b4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 12px center}
-  #prov:hover,#prov:focus,#lvl:hover,#lvl:focus{border-color:rgba(255,255,255,.35);color:#fff}
-  #prov option,#lvl option{background:#111820;color:#e6edf4}
+  #prov:hover,#prov:focus,#lvl:hover,#lvl:focus,#grp:hover,#grp:focus{border-color:rgba(255,255,255,.35);color:#fff}
+  #prov option,#lvl option,#grp option{background:#111820;color:#e6edf4}
+  .grp{margin:0 0 12px}
+  .grp .gh{display:flex;align-items:baseline;gap:10px;padding:14px 0 14px;margin:0 0 16px;border-top:1px solid var(--line);cursor:pointer;user-select:none}
+  .grp .gh:hover .gn{color:#fff}
+  .grp:first-child .gh{border-top:0;padding-top:0}
+  .grp .gh .gn{font-size:15px;font-weight:600;color:#dfe7ef;letter-spacing:.02em}
+  .grp .gh .gc{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .grp .gh .gx{margin-left:auto;font-size:11px;color:var(--dim);transition:transform .2s}
+  .grp.closed .gx{transform:rotate(-90deg)}
+  .grp.closed .grid{display:none}
+  .grp.closed .gh{margin-bottom:0}
   .search input{width:250px;background:none;border:1px solid var(--line);border-radius:999px;color:#fff;font-size:13px;padding:9px 15px;outline:none;font-family:inherit}
   .search input::placeholder{color:#66798c}
   .search input:focus{border-color:var(--accent)}
@@ -293,10 +303,15 @@
       <div class="filters2">
         <select id="prov" aria-label="按地区筛选"></select>
         <select id="lvl" aria-label="按强度筛选"></select>
+        <select id="grp" aria-label="分组方式">
+          <option value="prov">按地区分组</option>
+          <option value="lvl">按强度分组</option>
+          <option value="none">不分组</option>
+        </select>
         <div class="search"><input id="q" placeholder="搜线路名：他念他翁、贡嘎、博格达…"></div>
       </div>
     </div>
-    <div class="libhead"><span id="libCount"></span><span>里程从长到短</span></div>
+    <div class="libhead"><span id="libCount"></span><span id="libSort">里程从长到短</span></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" style="display:none">没找到这条线，换个名字试试。</div>
     <div class="legal">
@@ -521,6 +536,10 @@ function renderHome(){
   lsel.innerHTML = `<option value="">全部强度</option>` + LEVEL_NAME.map((n,i)=> lcnt[i+1]? `<option value="${i+1}">${'●'.repeat(i+1)}${'○'.repeat(4-i)} ${n}（${lcnt[i+1]}）</option>`:'').join('');
   lsel.onchange = ()=>{ S.lvl = lsel.value ? +lsel.value : 0; drawGrid(); };
   S.lvl = 0;
+  const gsel = document.getElementById('grp');
+  gsel.onchange = ()=>{ S.grp = gsel.value; drawGrid(); };
+  S.grp = 'prov';
+  S.closed = new Set();
   S.filter = 'all';
   drawGrid();
   document.getElementById('q').addEventListener('input', e=>{ S.q = e.target.value.trim(); drawGrid(); });
@@ -538,7 +557,7 @@ function drawGrid(){
   });
   document.getElementById('libCount').textContent = `共 ${list.length} 条`;
   document.getElementById('empty').style.display = list.length? 'none':'block';
-  document.getElementById('grid').innerHTML = list.map(c=>{
+  const card = c=>{
     const hasGuide = !!gOf(c.file);
     return `<div class="card" data-file="${c.file}">
       <div class="thumb">
@@ -547,10 +566,43 @@ function drawGrid(){
         ${hasGuide?'<div class="tag">路书</div>':''}
       </div>
       <h3>${c.name}</h3>
-      <div class="meta"><span>${c.prov?c.prov+'<i>·</i>':''}${fmt((c.dist||0)/1000)} km<i>·</i>爬升 ${c.gain||0} m</span>${dotHtml(c.level)}</div>
+      <div class="meta"><span>${c.prov && S.grp!=='prov'?c.prov+'<i>·</i>':''}${fmt((c.dist||0)/1000)} km<i>·</i>爬升 ${c.gain||0} m</span>${dotHtml(c.level)}</div>
     </div>`;
-  }).join('');
-  document.querySelectorAll('#grid .card').forEach(el=>el.addEventListener('click',()=>openRoute(el.dataset.file)));
+  };
+  const box = document.getElementById('grid');
+  const sub = document.getElementById('libSort');
+  if(S.grp === 'none'){
+    box.className = 'grid';
+    box.innerHTML = list.map(card).join('');
+    if(sub) sub.textContent = '里程从长到短';
+  } else {
+    const G = new Map();
+    list.forEach(c=>{
+      const k = S.grp === 'prov' ? (c.prov || '其他') : String(c.level || 0);
+      if(!G.has(k)) G.set(k, []);
+      G.get(k).push(c);
+    });
+    let keys = [...G.keys()];
+    if(S.grp === 'prov') keys.sort((a,b)=> G.get(b).length - G.get(a).length || a.localeCompare(b,'zh'));
+    else keys.sort((a,b)=> (+a) - (+b));
+    box.className = 'groups';
+    box.innerHTML = keys.map(k=>{
+      const arr = G.get(k);
+      const title = S.grp === 'prov' ? k : (k === '0' ? '未分级' : dotHtml(+k) + ' ' + (LEVEL_NAME[+k-1]||''));
+      const closed = S.closed.has(S.grp + ':' + k) ? ' closed' : '';
+      return `<section class="grp${closed}" data-k="${k}">
+        <div class="gh"><span class="gn">${title}</span><span class="gc">${arr.length} 条</span><span class="gx">▾</span></div>
+        <div class="grid">${arr.map(card).join('')}</div>
+      </section>`;
+    }).join('');
+    if(sub) sub.textContent = '组内里程从长到短';
+    box.querySelectorAll('.grp .gh').forEach(h=>h.onclick = ()=>{
+      const sec = h.parentNode, key = S.grp + ':' + sec.dataset.k;
+      if(S.closed.has(key)){ S.closed.delete(key); sec.classList.remove('closed'); }
+      else { S.closed.add(key); sec.classList.add('closed'); }
+    });
+  }
+  box.querySelectorAll('.card').forEach(el=>el.addEventListener('click',()=>openRoute(el.dataset.file)));
 }
 
 /* ================= 视图切换 ================= */
