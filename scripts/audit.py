@@ -2,7 +2,7 @@
 """数据自检：跑一遍看哪些线路的数据还自相矛盾。
    python3 scripts/audit.py
    只报不一致，不改文件。"""
-import json, os, re
+import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'data')
@@ -77,3 +77,5 @@ print(f'线路 {len(cat)} · 路书 {len(G)} · 错误 {len(errs)} · 提醒 {le
 for e in errs: print('  ERR ', e)
 for w in warn[:40]: print('  warn', w)
 if len(warn) > 40: print(f'  … 还有 {len(warn)-40} 条提醒')
+
+sys.exit(1 if errs else 0)

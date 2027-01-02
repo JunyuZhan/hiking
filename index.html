@@ -295,7 +295,7 @@
       <div>
         <div class="k">山径 · 徒步线路的 3D 路书</div>
         <h1>出发前，先把整条路看一遍。</h1>
-        <p>这里的每条线都能在真实地形上转着看：从哪个村子进山，朝哪边走，翻哪几道垭口，每天走多少公里、晚上睡在哪个营地。看中了，导出 GPX 带去两步路；不想走，看完关掉也行。</p>
+        <p>用 3D 地形、海拔剖面和路书了解每条线路的距离、爬升和行程。先查看资料来源与开放状态；未经核实的营地和路线不能直接当作导航依据。</p>
         <div class="nums" id="homeNums"></div>
       </div>
       <div class="pick" id="pick"></div>
@@ -305,6 +305,8 @@
       <div class="filters2">
         <select id="prov" aria-label="按地区筛选"></select>
         <select id="lvl" aria-label="按强度筛选"></select>
+        <select id="durationFilter" aria-label="按徒步天数筛选"><option value="">全部天数</option><option value="single">单日资料</option><option value="multi">多日资料</option><option value="unknown">耗时区间／待核</option></select>
+        <select id="gainFilter" aria-label="按累计爬升筛选"><option value="">全部爬升</option><option value="low">500 米以内</option><option value="medium">500–1500 米</option><option value="high">1500 米以上</option></select>
         <select id="grp" aria-label="分组方式">
           <option value="prov">按地区分组</option>
           <option value="lvl">按强度分组</option>
@@ -477,7 +479,22 @@ function coverUrl(file){ return 'data/covers/' + file.replace('.json','') + '.jp
 // 历史资料的明确名单：其余线路没有已核验开放状态，不能仅凭没有警告推断可走。
 const ARCHIVE_ROUTES = new Set(['taniantaweng-2026.json','taniantaweng.json']);
 function isArchiveRoute(file){ return ARCHIVE_ROUTES.has(file); }
-function routeStatus(file){ return isArchiveRoute(file) ? '历史资料／非开放' : '开放状态待核'; }
+const REVIEW_HOLD_ROUTES=new Set(['ercengshan.json','everest-east.json','meili-north-slope.json','tiger-leaping-gorge.json','yala-hot-spring.json','zilong-secret-realm.json','daiyun-mountain.json','taishan.json','huihang-qingliangfeng-traverse.json','yubeng-village.json','yubeng-village-19700028.json']);
+function isViewOnlyRoute(file){ return isArchiveRoute(file)||REVIEW_HOLD_ROUTES.has(file); }
+function routeStatus(file){ return isArchiveRoute(file) ? '历史资料／非开放' : REVIEW_HOLD_ROUTES.has(file)?'管控待复核／仅浏览':'开放状态待核'; }
+function routeReview(file){ return S.review && S.review.routes && S.review.routes[file] || null; }
+function durationCategory(file){ const r=routeReview(file); return r && ['single','multi'].includes(r.durationCategory) ? r.durationCategory : 'unknown'; }
+function gainCategory(c){ return !Number.isFinite(c.gain) ? 'unknown' : c.gain<=500 ? 'low' : c.gain<=1500 ? 'medium' : 'high'; }
+function escapeText(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function reviewCard(file,props){
+  const q=routeReview(file), checked=S.review && S.review.checkedOn;
+  const source=typeof props.source==='string' && props.source.trim() ? escapeText(props.source) : '待补充原始轨迹来源';
+  if(!q) return `<div class="card2"><h3>资料来源</h3><p>轨迹：${source}。本条尚未完成资料核对，开放状态仍待核。</p></div>`;
+  const guideName={curated:'人工整理逐日路书',source:'来源站文字资料',trackOnly:'仅轨迹资料'}[q.guideType]||'资料待核';
+  const sourceLink=!isViewOnlyRoute(file) && typeof q.guideSourceUrl==='string' && /^https:\/\/hikinginchina\.com\/zh\/trails\/[A-Za-z0-9%_-]+$/.test(q.guideSourceUrl) ? ` · <a href="${escapeText(q.guideSourceUrl)}" target="_blank" rel="noopener">来源页（链接和现状待核）</a>` : '';
+  const warnings=Array.isArray(q.issues)&&q.issues.length ? `<ul>${q.issues.map(w=>`<li>${escapeText(w)}</li>`).join('')}</ul>` : '<p>未发现额外数据提醒；通行仍待核。</p>';
+  return `<div class="card2"><h3>资料来源与核对</h3><p>仓库资料核对：${escapeText(checked||'日期待核')}（非实地或当前通行核验）</p><p>轨迹：${source}</p><p>路书：${guideName}${sourceLink}</p><p>原始轨迹 ${q.segments} 段；海拔剖面${q.elevationProfilePresent?'有数据（未核验精度）':'待核'}。</p>${warnings}</div>`;
+}
 function guideKind(guide){ return !guide ? '轨迹资料' : guide.auto ? '来源资料 · 行程可能为估算' : '整理逐日路书 · 点位待核'; }
 function routeLines(geometry){
   if(!geometry) return [];
@@ -494,7 +511,7 @@ function dayGeometry(i0,i1){
   if(line.length>1) lines.push(line);
   return {type:'MultiLineString',coordinates:lines};
 }
-function exportAllowed(){ return S.view==='route' && !!S.route && S.loadedFile===S.file && !S.loading && !isArchiveRoute(S.file); }
+function exportAllowed(){ return S.view==='route' && !!S.route && S.loadedFile===S.file && !S.loading && !isViewOnlyRoute(S.file); }
 
 function sparkSvg(spark, w, h){
   if(!spark || spark.length<2) return '';
@@ -530,7 +547,7 @@ function renderHome(){
     <div><b>${Math.round(totalKm).toLocaleString()}</b><span>公里总和</span></div>
     <div><b>${nGuide}</b><span>条整理逐日路书</span></div>`;
   // 首页推荐浏览不等于开放许可；历史资料不作为出行推荐。
-  const pick = S.cat.find(c=>!isArchiveRoute(c.file) && gOf(c.file) && !gOf(c.file).auto) || S.cat.find(c=>!isArchiveRoute(c.file));
+  const pick = S.cat.find(c=>!isViewOnlyRoute(c.file) && gOf(c.file) && !gOf(c.file).auto) || S.cat.find(c=>!isViewOnlyRoute(c.file));
   const pEl = document.getElementById('pick');
   pEl.innerHTML = pick ? `<div class="lab">推荐浏览 · ${routeStatus(pick.file)}</div>
     <div class="im"><img src="${coverUrl(pick.file)}" alt=""></div>
@@ -559,6 +576,10 @@ function renderHome(){
   lsel.innerHTML = `<option value="">全部强度</option>` + LEVEL_NAME.map((n,i)=> lcnt[i+1]? `<option value="${i+1}">${'●'.repeat(i+1)}${'○'.repeat(4-i)} ${n}（${lcnt[i+1]}）</option>`:'').join('');
   lsel.onchange = ()=>{ S.lvl = lsel.value ? +lsel.value : 0; drawGrid(); };
   S.lvl = 0;
+  const dsel=document.getElementById('durationFilter'), gfilter=document.getElementById('gainFilter');
+  S.durationFilter=''; S.gainFilter=''; dsel.value=''; gfilter.value='';
+  dsel.onchange=()=>{S.durationFilter=dsel.value;drawGrid();};
+  gfilter.onchange=()=>{S.gainFilter=gfilter.value;drawGrid();};
   const gsel = document.getElementById('grp');
   gsel.onchange = ()=>{ S.grp = gsel.value; drawGrid(); };
   S.grp = 'prov';
@@ -575,6 +596,8 @@ function drawGrid(){
     if(!f(c)) return false;
     if(S.prov && c.prov !== S.prov) return false;
     if(S.lvl && c.level !== S.lvl) return false;
+    if(S.durationFilter && durationCategory(c.file)!==S.durationFilter) return false;
+    if(S.gainFilter && gainCategory(c)!==S.gainFilter) return false;
     if(!q) return true;
     return (c.name+' '+(c.nameEn||'')+' '+c.slug).toLowerCase().includes(q);
   });
@@ -586,7 +609,7 @@ function drawGrid(){
       <div class="thumb">
         <img loading="lazy" src="${coverUrl(c.file)}" alt="${c.name}">
         ${sparkSvg(c.spark, 320, 38)}
-        <div class="tag${isArchiveRoute(c.file)?' archive':''}">${isArchiveRoute(c.file)?routeStatus(c.file):(hasGuide?'路书 · ':'')+routeStatus(c.file)}</div>
+        <div class="tag${isViewOnlyRoute(c.file)?' archive':''}">${isViewOnlyRoute(c.file)?routeStatus(c.file):(routeReview(c.file)?.riskReview?'开放待核 · 管控/许可':(hasGuide?'路书 · ':'')+routeStatus(c.file))}</div>
       </div>
       <h3>${c.name}</h3>
       <div class="meta"><span>${c.prov && S.grp!=='prov'?c.prov+'<i>·</i>':''}${fmt((c.dist||0)/1000)} km<i>·</i>爬升 ${c.gain||0} m</span>${dotHtml(c.level)}</div>
@@ -776,7 +799,7 @@ async function loadRouteData(file){
   // 指南
   let guide = gOf(base);
   // POI 距起点 km
-  S.pois.forEach(p=>{ const n = nearestOf(p.lng, p.lat); p.km = n.km; p.off = n.d; if(!Number.isFinite(p.ele)){ p.ele = Math.round(eleAtKm(p.km)); p.eleEstimated=true; } });
+  S.pois.forEach(p=>{ const n = nearestOf(p.lng, p.lat); p.km = n.km; p.off = n.d; if(!Number.isFinite(p.ele)){ const e=eleAtKm(p.km); p.ele=Number.isFinite(e)?Math.round(e):null; p.eleEstimated=true; } });
   // 只留轨迹 900 m 内的点；若剩不到 3 个（源页 POI 多是周边山峰/村子），就退而取最近的 6 个并标「离轨迹 x km」
   { const on = S.pois.filter(p=>p.off < 900);
     if(on.length >= 3 || on.length === S.pois.length) S.pois = on;
@@ -798,13 +821,13 @@ async function loadRouteData(file){
   // 面板 / 标记 / 视角先落地（不依赖 style 是否 load 完）
   renderPanel(gj, guide);
   S.loadedFile=file; S.loading=false;
-  if(!S.map || isArchiveRoute(file)){
+  if(!S.map || isViewOnlyRoute(file)){
     document.getElementById('panel').classList.remove('collapsed');
     document.getElementById('btnToggle').textContent='▾';
   }
   if(!S.map) return;
   renderMarkers(gj);
-  if(window.innerWidth<=820 && !isArchiveRoute(file)){
+  if(window.innerWidth<=820 && !isViewOnlyRoute(file)){
     document.getElementById('panel').classList.add('collapsed');
     document.getElementById('btnToggle').textContent='▴';
   }
@@ -830,9 +853,10 @@ function idxAtKm(km){
   while(lo<hi){ const mid=(lo+hi)>>1; if(S.cum[mid]<target) lo=mid+1; else hi=mid; }
   return lo;
 }
-function nearestOf(lng, lat){
-  let best=0, bd=1e9;
-  for(let i=0;i<S.flat.length;i++){
+function nearestOf(lng, lat, range){
+  const from=range?range[0]:0, to=range?range[1]:S.flat.length-1;
+  let best=from, bd=1e9;
+  for(let i=from;i<=to;i++){
     const d = (S.flat[i][0]-lng)**2 + (S.flat[i][1]-lat)**2;
     if(d<bd){ bd=d; best=i; }
   }
@@ -846,9 +870,11 @@ function nearestKm(lng, lat){
   }
   return S.cum[best]/1000;
 }
+const elevationValidity=new WeakMap();
+function hasElevationProfile(){ const e=S.route && S.route.properties && S.route.properties.ele; if(!Array.isArray(e)||e.length<2)return false; if(!elevationValidity.has(e))elevationValidity.set(e,e.every(Number.isFinite)); return elevationValidity.get(e); }
 function eleAtKm(km){
-  const ele = S.route.properties.ele || [];
-  if(!ele.length) return 0;
+  if(!hasElevationProfile()) return null;
+  const ele = S.route.properties.ele;
   const t = Math.min(1, Math.max(0, km/ (S.total/1000)));
   const i = t*(ele.length-1), i0=Math.floor(i), i1=Math.min(ele.length-1,i0+1);
   return ele[i0] + (ele[i1]-ele[i0])*(i-i0);
@@ -857,12 +883,12 @@ function eleAtKm(km){
 /* 没有逐日资料的线路：把「距离 + 爬升」当成一天的负担切成 n 份（1 km ≈ 1，上爬 100 m ≈ 1），
    日终点再挪到前后 0.8 km 里的低处；住宿只认轨迹旁 2.5 km 内的营地标记，找不到就写「未标营地」，不编 */
 function estDays(n){
-  const total = S.total/1000, out = [], camps = S.pois.filter(p=>p.type==='hut');
+  const total = S.total/1000, out = [], camps = S.pois.filter(p=>p.type==='hut'), elevationKnown=hasElevationProfile();
   if(total<=0 || n<2) return [];
   const N = Math.max(20, Math.round(total/0.2));
-  const eff = [0]; let pe = eleAtKm(0);
+  const eff = [0]; let pe = elevationKnown?eleAtKm(0):0;
   for(let i=1;i<=N;i++){
-    const k = total*i/N, e = eleAtKm(k);
+    const k = total*i/N, e = elevationKnown?eleAtKm(k):0;
     eff.push(eff[i-1] + total/N + Math.max(0, e-pe)/100);
     pe = e;
   }
@@ -880,7 +906,7 @@ function estDays(n){
       km = kmAtEff(tot*i/n);
       const lo = Math.max(prev+0.6, km-0.8), hi = Math.min(total-0.6, km+0.8);
       let bk = km, be = 1e9;
-      for(let k=lo;k<=hi;k+=0.1){ const e=eleAtKm(k); if(e<be){ be=e; bk=k; } }
+      if(elevationKnown) for(let k=lo;k<=hi;k+=0.1){ const e=eleAtKm(k); if(e<be){ be=e; bk=k; } }
       km = Math.round(bk*10)/10;
     }
     let stay = '终点', unk = false;
@@ -904,7 +930,7 @@ function buildDays(guide){
   guide.days.forEach((d, i)=>{
     let km = Math.min(d.km, totalKm);
     if(i === guide.days.length-1) km = Math.round(totalKm*10)/10;
-    else if(guide.auto){
+    else if(guide.auto && hasElevationProfile()){
       // 在 km±1.2km 找最低点（只对自动切出来的日子做；手写的逐日公里数是原样）
       const sw = Math.min(1.2, (km - prev) * 0.3);
       const lo = Math.max(prev+0.3, km-sw), hi = Math.min(totalKm-1, km+sw);
@@ -922,7 +948,7 @@ function buildDays(guide){
       if(e>last) asc += e-last; else desc += last-e;
       last = e;
     }
-    days.push({n:i+1, from:d.from, to:d.to, stay:d.stay, unk:d.unk, auto:!!guide.auto, final:i===guide.days.length-1, km, len:Math.round((km-prev)*10)/10, asc:Math.round(asc), desc:Math.round(desc), i0: idxAtKm(prev), i1: idxAtKm(km)});
+    days.push({n:i+1, from:d.from, to:d.to, stay:d.stay, unk:d.unk, auto:!!guide.auto, final:i===guide.days.length-1, km, len:Math.round((km-prev)*10)/10, asc:hasElevationProfile()?Math.round(asc):null, desc:hasElevationProfile()?Math.round(desc):null, i0: idxAtKm(prev), i1: idxAtKm(km)});
     prev = km;
   });
   return days;
@@ -967,8 +993,9 @@ function renderPanel(gj, guide){
   const _cur = S.cat.find(c=>c.file===S.file)||{};
   document.getElementById('rSub').textContent = routeStatus(S.file) + ' · ' + ((guide && guide.region) || _cur.prov || '3D 路书');
   const ele = p.ele, el = document.getElementById('rScroll');
-  const archive=isArchiveRoute(S.file);
-  let h = archive ? `<div class="card2 warn route-status"><h3>${routeStatus(S.file)}</h3><p>依据本站所载 2026 年 6 月 21 日起的芒康县非开放区域管控记录。仅保留历史资料与 3D 浏览，勿据此出行；导航轨迹导出已停用。以当地最新官方公告为准。</p></div>` : `<div class="card2 route-status"><h3>${routeStatus(S.file)}</h3><p>本站尚未核验当前开放、交通与营地情况；请先查当地最新官方公告。${guideKind(guide)}。</p></div>`;
+  const archive=isArchiveRoute(S.file),viewOnly=isViewOnlyRoute(S.file);
+  let h = archive ? `<div class="card2 warn route-status"><h3>${routeStatus(S.file)}</h3><p>依据本站所载 2026 年 6 月 21 日起的芒康县非开放区域管控记录。仅保留历史资料与 3D 浏览，勿据此出行；导航轨迹导出已停用。以当地最新官方公告为准。</p></div>` : viewOnly ? `<div class="card2 warn route-status"><h3>${routeStatus(S.file)}</h3><p>现有来源资料记载本线路涉及限制或封闭路段，最新官方状态未核验。仅保留资料与3D浏览，暂停参考 GPX 导出，勿据此出行。</p></div>` : `<div class="card2 route-status"><h3>${routeStatus(S.file)}</h3><p>本站尚未核验当前开放、交通与营地情况；请先查当地最新官方公告。${guideKind(guide)}。</p></div>`;
+  h += reviewCard(S.file,p);
   if(guide){
     h += `<p class="lede">${guide.intro}</p>`;
     if(guide.note) h += `<p class="note">${guide.note}</p>`;
@@ -989,10 +1016,10 @@ function renderPanel(gj, guide){
   if(lv) h += `<div class="lvrow">强度 ${dotHtml(lv)}<span>${LEVEL_NAME[lv-1]}</span>` +
     (cur.intl? `<em>SAC ${cur.intl.sac}</em><em>当地常说 ${cur.intl.local}</em>` : '') + `</div>`;
   if(guide && guide.risk) h += `<div class="card2"><h3>难度、风险与合规</h3><p style="white-space:pre-line">${guide.risk}</p></div>`;
-  if(!archive) h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载参考 GPX（非已核验导航）</button></div>`;
+  if(!viewOnly) h += `<div class="rowbtn"><button class="btn-gpx" id="btnGpx">⬇ 下载参考 GPX（非已核验导航）</button></div>`;
   if(guide && guide.desc) h += `<p class="note" style="margin:0 0 10px">${guide.desc}</p>`;
   if(!S.map) h += `<p class="note">3D 地图当前不可用，仍可查看文字路书和海拔剖面。</p>`;
-  if(!archive && guide && guide.transport) h += `<div class="card2"><h3>怎么到起点</h3><p style="white-space:pre-line">${guide.transport}</p></div>`;
+  if(!viewOnly && guide && guide.transport) h += `<div class="card2"><h3>怎么到起点</h3><p style="white-space:pre-line">${guide.transport}</p></div>`;
   if(guide && guide.facts && guide.facts.length){
     h += `<div class="card2"><h3>耗时和路况</h3><div class="facts">` +
       guide.facts.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('') + `</div>` + `</div>`;
@@ -1014,7 +1041,7 @@ function renderPanel(gj, guide){
       <svg id="profile" viewBox="0 0 320 112" preserveAspectRatio="none"></svg>
       <div class="prof-tip"><span id="prof-l">—</span><span id="prof-r">—</span></div></div>`;
   if(S.pois.length) h += `<div class="card2"><h3>沿途关键点 · ${S.pois.length} 个</h3><div class="poi-list" id="poiList"></div></div>`;
-  if(guide && !archive) h += `<div class="card2"><h3>什么时候去</h3><div class="season">${guide.seasons.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div>`;
+  if(guide && !viewOnly) h += `<div class="card2"><h3>什么时候去</h3><div class="season">${guide.seasons.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div></div>`;
 
   h += `<div class="legal" style="margin-top:4px"><a href="#/p/terms">用户条款</a><a href="#/p/privacy">隐私政策</a><a href="#/p/disclaimer">免责声明</a><a href="#/p/help">使用说明</a><a href="#/p/about">关于</a></div>`;
   h += `<div class="foot">照片来自公开文章，版权归原作者。有异议请联系 <a href="mailto:397791043@qq.com">397791043@qq.com</a>，收到就删。</div>`;
@@ -1039,18 +1066,19 @@ function renderDays(){
       <div class="n">D${d.n}</div>
       <div class="c">
         <div class="r">${d.from} → ${d.to}</div>
-        <div class="m"><b>${d.len} km</b> · ↑${d.asc}m ↓${d.desc}m · ${d.final?'终点':'日终参考'}：${d.stay}${d.unk?'':' · 推算日终海拔约 '+Math.round(eleAtKm(d.km))+'m'}</div>
+        <div class="m"><b>${d.len} km</b> · ${Number.isFinite(d.asc)?`↑${d.asc}m ↓${d.desc}m`:'爬升／下降待核'} · ${d.final?'终点':'日终参考'}：${d.stay}${d.unk||!hasElevationProfile()?'':' · 推算日终海拔约 '+Math.round(eleAtKm(d.km))+'m'}</div>
       </div>
     </div>`).join('');
   box.querySelectorAll('.day').forEach(el=>el.addEventListener('click',()=>{
     const d = S.days[+el.dataset.i];
     const pt = S.flat[d.i1];
     if(S.map) S.map.easeTo({center:pt, zoom:13.0, pitch:58, bearing:S.map.getBearing(), duration:1400});
-    openPhoto({name:'D'+(d.n)+' · '+(d.stay||''), type:'place', ele: Math.round(eleAtKm(d.km)), km:d.km, sub:'推算日终点（非核验营地坐标） · 累计 '+d.km+' km'});
+    openPhoto({name:'D'+(d.n)+' · '+(d.stay||''), type:'place', ele: hasElevationProfile()?Math.round(eleAtKm(d.km)):null, km:d.km, sub:'推算日终点（非核验营地坐标） · 累计 '+d.km+' km'});
   }));
 }
 
 function renderProfile(gj){
+  if(!hasElevationProfile()){ document.getElementById('profile').innerHTML='<text x="10" y="50" fill="#c3ced9">海拔剖面暂无数据</text>'; document.getElementById('prof-l').textContent='海拔待核'; document.getElementById('prof-r').textContent=''; return; }
   const ele = gj.properties.ele, n = ele.length, W=320,H=112, padB=18, padT=14;
   const lo = Math.min(...ele), hi = Math.max(...ele);
   const x = i => i/(n-1)*W;
@@ -1243,7 +1271,7 @@ const PAGES = {
     <p>左侧面板先显示开放状态和风险，再显示路线资料、里程、海拔剖面与行程。点某一天，地图飞到推算日终点，不代表核实过的营地；点关键点可看资料和海拔。</p>
     <p>地图上黄线是轨迹，橙色的 D1、D2 是推算日终点，白色小字是每 5 公里或 10 公里的里程。</p>
     <h2>导出 GPX</h2>
-    <p>非历史资料线路可点「下载参考 GPX」，保留原始轨迹分段和来源 POI，不导出推算的垭口或日终营地。历史资料仅供浏览，不提供 GPX 下载。</p>
+    <p>非历史资料线路可点「下载参考 GPX」，保留原始轨迹分段和来源 POI，不导出推算的垭口或日终营地。历史资料和管控待复核线路仅供浏览，不提供 GPX 下载。</p>
     <ul>
       <li>两步路：我的 → 轨迹 → 右上角导入，选这个文件。</li>
       <li>Garmin：Garmin Connect 网页版 → 训练 → 路线 → 导入 GPX。</li>
@@ -1294,8 +1322,8 @@ function buildGPX(){
   for(const line of routeLines(S.route.geometry)){
     x += '    <trkseg>\n';
     for(const pt of line){
-      const e = Math.round(eleAtKm(S.cum[i++]/1000));
-      x += `      <trkpt lat="${pt[1].toFixed(6)}" lon="${pt[0].toFixed(6)}"><ele>${e}</ele></trkpt>\n`;
+      const km=S.cum[i++]/1000, e=eleAtKm(km);
+      x += `      <trkpt lat="${pt[1].toFixed(6)}" lon="${pt[0].toFixed(6)}">${Number.isFinite(e)?`<ele>${Math.round(e)}</ele>`:''}</trkpt>\n`;
     }
     x += '    </trkseg>\n';
   }
@@ -1391,15 +1419,26 @@ function ptAtKm(km){
   return {lng:a[0]+(b[0]-a[0])*f, lat:a[1]+(b[1]-a[1])*f};
 }
 
-let flyLastKm = -1;
+function tourRanges(){
+  const starts=[0,...S.segStart].sort((a,b)=>a-b);
+  return starts.map((i,j)=>[i,(starts[j+1]??S.flat.length)-1]).filter(([a,b])=>b>a && S.cum[b]>S.cum[a]);
+}
+function ptAtRange(km,range){
+  const [a,b]=range; const d=Math.max(S.cum[a],Math.min(S.cum[b],km*1000));
+  let lo=a,hi=b; while(lo<hi){const mid=(lo+hi)>>1;if(S.cum[mid]<d)lo=mid+1;else hi=mid;}
+  if(lo===a) return {lng:S.flat[a][0],lat:S.flat[a][1]};
+  const x=S.flat[lo-1],y=S.flat[lo],span=S.cum[lo]-S.cum[lo-1],f=span>0?(d-S.cum[lo-1])/span:0;
+  return {lng:x[0]+(y[0]-x[0])*f,lat:x[1]+(y[1]-x[1])*f};
+}
+let flyLastKm = -1, flyRange=null, flySegment=0, flySegmentCount=1;
 function flyMove(){
   if(!S.flying) return;
   const c = S.map.getCenter();
-  const n = nearestOf(c.lng, c.lat);
+  const n = nearestOf(c.lng, c.lat,flyRange);
   const km = n.km;
   if(Math.abs(km - flyLastKm) < 0.05) return;
   flyLastKm = km;
-  const pt = ptAtKm(km);
+  const pt = flyRange?ptAtRange(km,flyRange):ptAtKm(km);
   const wsrc = S.map.getSource('walker');
   wsrc.setData({type:'Feature',geometry:{type:'Point',coordinates:[pt.lng,pt.lat]},properties:{}});
   hudSet(km);
@@ -1408,12 +1447,14 @@ function hudSet(km){
   const totalKm = S.total/1000;
   document.getElementById('hud-km').textContent = km.toFixed(1)+' km';
   document.getElementById('hud-bar').style.width = Math.min(100,km/totalKm*100).toFixed(1)+'%';
-  document.getElementById('hud-name').textContent = (S.route.properties.name||'') + ' · 海拔 ' + Math.round(eleAtKm(km)) + ' m';
+  const e=eleAtKm(km);
+  document.getElementById('hud-name').textContent = (S.route.properties.name||'') + ' · ' + (flySegmentCount>1?'第 '+(flySegment+1)+'/'+flySegmentCount+' 段 · 分段切换非连接路径 · ':'') + (Number.isFinite(e)?'海拔约 '+Math.round(e)+' m':'海拔待核');
 }
 
 async function startFly(){
-  if(S.flying || !S.flat || S.flat.length<10) return;
-  S.flying = true;
+  if(S.flying || !S.flat || S.flat.length<2 || !S.map || !S.map.getSource('walker')) return;
+  const ranges=tourRanges(); if(!ranges.length) return;
+  S.flying = true; flySegmentCount=ranges.length;
   const tok = ++S.flyTok;
   const btn = document.getElementById('btnFly');
   btn.textContent='■ 停止导览'; btn.classList.add('stop');
@@ -1424,39 +1465,36 @@ async function startFly(){
   const FZ = 11.6, FP = 48;
   const DUR = Math.max(30000, Math.min(66000, totalKm*750));
   const wsrc = S.map.getSource('walker');
-  const c0 = ptAtKm(0);
-  wsrc.setData({type:'Feature',geometry:{type:'Point',coordinates:[c0.lng,c0.lat]},properties:{}});
-  hudSet(0);
   S.map.on('move', flyMove);
-
   const ease = (opts)=>new Promise(res=>{
     S.map.once('moveend', res);
     S.map.easeTo(Object.assign({essential:true, easing:t=>t}, opts));
   });
-  await ease({center:[c0.lng,c0.lat], zoom:FZ, pitch:FP, bearing:0, duration:1600});
-  if(!S.flying || tok!==S.flyTok) return;
-
-  // 沿线路等分取点，逐段 easeTo；镜头朝向 = 行进方向
-  const stepKm = 0.35;
-  let k = 0;
-  while(k < totalKm){
-    if(!S.flying || tok!==S.flyTok) break;
-    const k2 = Math.min(totalKm, k + stepKm);
-    const a = ptAtKm(k), b = ptAtKm(k2);
-    let brg = Math.atan2(b.lng-a.lng, b.lat-a.lat)*180/Math.PI;
-    brg = (brg + 360)%360;
-    // 平滑转向（避免最短弧跳变）
-    const cur = S.map.getBearing();
-    let db = ((brg - cur + 540)%360) - 180;
-    const target = cur + db;
-    await ease({center:[b.lng,b.lat], zoom:FZ, pitch:FP, bearing:target, duration: Math.max(450, DUR*(k2-k)/totalKm)});
-    k = k2;
+  const stepKm=0.35;
+  for(let j=0;j<ranges.length;j++){
+    if(!S.flying || tok!==S.flyTok) return;
+    const range=ranges[j]; flyRange=range; flySegment=j; flyLastKm=-1;
+    let k=S.cum[range[0]]/1000, end=S.cum[range[1]]/1000;
+    const c0=ptAtRange(k,range);
+    // 断段之间仅切换视角，不模拟徒步，不绘造连接线。
+    S.map.jumpTo({center:[c0.lng,c0.lat],zoom:FZ,pitch:FP,bearing:0});
+    wsrc.setData({type:'Feature',geometry:{type:'Point',coordinates:[c0.lng,c0.lat]},properties:{}});hudSet(k);
+    while(k<end){
+      if(!S.flying || tok!==S.flyTok) return;
+      const k2=Math.min(end,k+stepKm), a=ptAtRange(k,range), b=ptAtRange(k2,range);
+      if(a.lng===b.lng && a.lat===b.lat){k=k2;continue;}
+      let brg=Math.atan2(b.lng-a.lng,b.lat-a.lat)*180/Math.PI;
+      brg=(brg+360)%360;
+      const cur=S.map.getBearing(), db=((brg-cur+540)%360)-180;
+      await ease({center:[b.lng,b.lat],zoom:FZ,pitch:FP,bearing:cur+db,duration:Math.max(450,DUR*(k2-k)/totalKm)});
+      k=k2;
+    }
   }
   if(S.flying && tok===S.flyTok){ hudSet(totalKm); stopFly(); }
 }
 
 function stopFly(keepHud){
-  S.flying=false; S.flyTok++;
+  S.flying=false; S.flyTok++; flyRange=null;
   S.map.off('move', flyMove);
   document.body.classList.remove('flying');
   try{ const ws=S.map.getSource('walker'); if(ws) ws.setData({type:'FeatureCollection',features:[]}); }catch(e){}
@@ -1488,13 +1526,14 @@ function hav(lat1,lon1,lat2,lon2){
 
 /* ================= 启动 ================= */
 (async function(){
-  const [cat, photos, guides] = await Promise.all([
+  const [cat, photos, guides, review] = await Promise.all([
     fetch('data/catalog.json').then(r=>r.json()),
     fetch('data/photos.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
-    fetch('data/guides.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+    fetch('data/guides.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+    fetch('data/route-review.json').then(r=>r.ok?r.json():null).catch(()=>null)
   ]);
   S.guides = {}; Object.keys(guides||{}).forEach(k=>{ S.guides[k] = normGuide(guides[k]); });
-  S.photos = photos || {};
+  S.photos = photos || {}; S.review=review;
   S.cat = cat.sort((a,b)=> (b.dist||0)-(a.dist||0));
   renderHome();
   show('home');

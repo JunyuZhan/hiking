@@ -12,11 +12,11 @@ function element(id) {
   if (!nodes.has(id)) nodes.set(id, { innerHTML:'', textContent:'', style:{}, classList:{add(){},remove(){},toggle(){},contains(){return false;}}, addEventListener(){}, querySelectorAll(){return [];}, setAttribute(){}});
   return nodes.get(id);
 }
-const ctx = vm.createContext({console:{warn(){}}, document:{getElementById:element,querySelectorAll(){return [];}},window:{addEventListener(){},innerWidth:1000},location:{hash:''},setTimeout(){}});
+const ctx = vm.createContext({console:{warn(){}}, document:{body:element('body'),getElementById:element,querySelectorAll(){return [];}},window:{addEventListener(){},innerWidth:1000},location:{hash:''},setTimeout(){}});
 vm.runInContext(script, ctx);
 const run = code => vm.runInContext(code, ctx);
 function fixture() {
-  run(`Object.assign(S,{cat:[{file:'taniantaweng-2026.json',name:'虚构历史线',dist:4000},{file:'normal.json',name:'虚构普通线',dist:4000}],file:'normal.json',loadedFile:'normal.json',view:'route',loading:false,map:null,segStart:new Set([2]),route:{properties:{name:'虚构普通线',source:'虚构来源 & 记录',dist:4000,eleGain:300,eleMax:400,eleMin:100,ele:[100,200,400,300]},geometry:{type:'MultiLineString',coordinates:[[[1,1],[1.01,1]],[[2,2],[2.01,2]]]}},flat:[[1,1],[1.01,1],[2,2],[2.01,2]],cum:[0,2000,2000,4000],total:4000,pois:[{name:'来源点位',lat:1,lng:1,ele:100,type:'water',km:0,off:0},{name:'推算垭口',lat:2,lng:2,ele:400,type:'peak',pass:true,km:2,off:0}],days:[{n:1,i1:1,km:2,stay:'未标营地',unk:true},{n:2,i1:3,km:4,stay:'终点',final:true}],guides:{}})`);
+  run(`Object.assign(S,{cat:[{file:'taniantaweng-2026.json',name:'虚构历史线',dist:4000},{file:'normal.json',name:'虚构普通线',dist:4000}],file:'normal.json',loadedFile:'normal.json',view:'route',loading:false,map:null,segStart:new Set([2]),route:{properties:{name:'虚构普通线',source:'虚构来源 & 记录',dist:4000,eleGain:300,eleMax:400,eleMin:100,ele:[100,200,400,300]},geometry:{type:'MultiLineString',coordinates:[[[1,1],[1.01,1]],[[2,2],[2.01,2]]]}},flat:[[1,1],[1.01,1],[2,2],[2.01,2]],cum:[0,2000,2000,4000],total:4000,pois:[{name:'来源点位',lat:1,lng:1,ele:100,type:'water',km:0,off:0},{name:'推算垭口',lat:2,lng:2,ele:400,type:'peak',pass:true,km:2,off:0}],days:[{n:1,i1:1,km:2,stay:'未标营地',unk:true},{n:2,i1:3,km:4,stay:'终点',final:true}],guides:{},review:null,durationFilter:'',gainFilter:''})`);
 }
 
 test('archive status and panel output: visible before stats, no export or visit CTA',()=>{
@@ -97,14 +97,58 @@ test('all catalog routes render their text panel with local data and no WebGL', 
   const root=path.join(__dirname,'..');
   const catalog=JSON.parse(fs.readFileSync(path.join(root,'data/catalog.json'),'utf8'));
   const guides=JSON.parse(fs.readFileSync(path.join(root,'data/guides.json'),'utf8'));
-  ctx.catalog=catalog;ctx.guides=guides;
-  run(`S.cat=catalog; S.guides={}; Object.keys(guides).forEach(k=>S.guides[k]=normGuide(guides[k])); S.view='home'; S.loadedFile=null;`);
+  ctx.catalog=catalog;ctx.guides=guides;ctx.review=JSON.parse(fs.readFileSync(path.join(root,'data/route-review.json'),'utf8'));
+  run(`S.cat=catalog; S.review=review; S.guides={}; Object.keys(guides).forEach(k=>S.guides[k]=normGuide(guides[k])); S.view='home'; S.loadedFile=null;`);
   ctx.fetch=async url=>{ const filename=path.join(root,url); if(!fs.existsSync(filename)) return {ok:false}; return {ok:true,json:async()=>JSON.parse(fs.readFileSync(filename,'utf8'))}; };
   for(const route of catalog){
     await run(`openRoute(${JSON.stringify(route.file)},true)`);
     assert.equal(run('S.loadedFile'),route.file,`local data render failed: ${route.file}`);
     const markup=element('rScroll').innerHTML;
-    assert.match(markup,/route-status/);
-    assert.equal(markup.includes('id="btnGpx"'),!run('isArchiveRoute(S.file)'));
+    assert.match(markup,/route-status/); assert.match(markup,/资料来源与核对/); assert.ok(run('routeReview(S.file)'));
+    assert.equal(markup.includes('id="btnGpx"'),!run('isViewOnlyRoute(S.file)'));
   }
+});
+
+
+test('whole-catalog review covers every route without asserting contemporary access',()=>{
+  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/route-review.json'),'utf8'));
+  const c=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/catalog.json'),'utf8'));
+  assert.equal(Object.keys(r.routes).length,c.length);
+  for(const x of c) assert.ok(r.routes[x.file]);
+  assert.equal(r.summary.archive+r.summary.restrictionReview+r.summary.unverified,c.length);
+  assert.ok(Object.values(r.routes).every(x=>['archival','restriction_review','unverified'].includes(x.status)));
+  assert.ok(Object.values(r.routes).some(x=>x.durationCategory==='unknown'));
+});
+
+test('duration and gain filter preserve unknowns and exact boundaries',()=>{
+  fixture();run(`S.review={routes:{'normal.json':{durationCategory:'single'},'taniantaweng-2026.json':{durationCategory:'unknown'}}}`);
+  assert.equal(run(`durationCategory('normal.json')`),'single');assert.equal(run(`durationCategory('missing.json')`),'unknown');
+  assert.equal(run(`gainCategory({gain:500})`),'low');assert.equal(run(`gainCategory({gain:501})`),'medium');assert.equal(run(`gainCategory({gain:1500})`),'medium');assert.equal(run(`gainCategory({gain:1501})`),'high');
+  run(`S.cat[0].gain=1501;S.cat[1].gain=400;S.durationFilter='single';S.gainFilter='low';drawGrid()`);
+  assert.match(element('grid').innerHTML,/虚构普通线/);assert.doesNotMatch(element('grid').innerHTML,/虚构历史线/);
+});
+
+test('missing elevation omits GPX track elevations rather than inventing zero',()=>{
+  fixture();run(`S.route.properties.ele=[]`);const g=run('buildGPX()');
+  assert.equal((g.match(/<trkseg>/g)||[]).length,2);assert.doesNotMatch(g.split('<trk>')[1],/<ele>/);
+  assert.equal(run('eleAtKm(1)'),null);
+});
+
+test('segment-aware 3D tour jumps to segment starts and never eases across the discontinuity',async()=>{
+  fixture();
+  run(`var moves=[],onceMove=null,center={lng:1,lat:1},bearing=0;
+    S.map={getSource(){return{setData(){}}},on(){},off(){},once(k,f){onceMove=f},getBearing(){return bearing},getCenter(){return center},jumpTo(o){moves.push({type:'jump',x:o.center[0]});center={lng:o.center[0],lat:o.center[1]}},easeTo(o){moves.push({type:'ease',x:o.center[0]});center={lng:o.center[0],lat:o.center[1]};bearing=o.bearing||0;const f=onceMove;onceMove=null;if(f)f()}};`);
+  await run('startFly()');const moves=JSON.parse(run('JSON.stringify(moves)'));
+  assert.equal(moves.filter(x=>x.type==='jump').length,2);
+  let low=1,high=1.01;for(const item of moves){if(item.type==='jump'){low=item.x;high=low+.011;}else assert.ok(item.x>=low&&item.x<=high,JSON.stringify(item));}
+  assert.equal(moves.filter(x=>x.type==='jump')[1].x,2);
+});
+
+
+test('documented restriction candidates stay view-only even before review JSON loads',()=>{
+  fixture();run(`S.file=S.loadedFile='everest-east.json';S.days=[];renderPanel(S.route,{intro:'虚构资料',seasons:[],transport:'虚构交通'})`);
+  assert.match(element('rScroll').innerHTML,/管控待复核／仅浏览/);
+  assert.doesNotMatch(element('rScroll').innerHTML,/id="btnGpx"|怎么到起点|什么时候去/);assert.equal(run('buildGPX()'),null);
+  const review=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data/route-review.json'),'utf8'));
+  for(const [file,row] of Object.entries(review.routes))assert.equal(run(`isViewOnlyRoute(${JSON.stringify(file)})`),row.status!=='unverified');
 });
